@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2.8.0 - 2026-11-29
+
+### Changed
+
+- The dashboard reads **Token Dashboard** throughout: page title, sidebar wordmark, hero heading, install prompt, alt text, the web app manifest, the API title and the CLI help and messages. The Python package, `token-dashboard` command, service name and environment variables are unchanged.
+- Typography no longer loads Fira Sans or Fira Code from Google Fonts. The interface uses the operating system's UI font with the locale's CJK face appended, metrics and token values use a Geist Mono / JetBrains Mono stack, and headings, labels and body text follow one weight and size scale.
+- Cards, buttons, inputs, tables and charts share one radius, shadow, spacing and focus-ring scale, and component colours come from the theme tokens instead of hard-coded values, so each theme's accent and every dark palette render consistently.
+- Token, cost and count readouts use tabular figures so columns line up.
+
+### Removed
+
+- The Google Fonts network dependency and its "fonts failed to load" notice. The optional vendored CJK face is unchanged.
+
 ## 2.7.4 - 2026-11-22
 
 ### Added

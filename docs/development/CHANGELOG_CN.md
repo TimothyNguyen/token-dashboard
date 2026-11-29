@@ -7,6 +7,15 @@
   [CHANGELOG.md](https://github.com/TimothyNguyen/token-dashboard/blob/main/docs/development/CHANGELOG.md)，本页面在每节末尾附上对应的 PR。
 - 未收录的版本表示尚未翻译，应用内同样回落英文。
 
+## 2.8.0 - 2026-11-29
+
+### 调整
+
+- 仪表盘全面改用 Token Dashboard 名称：页面标题、侧边栏标识、主标题、安装提示、Web 应用清单、API 标题和命令行帮助均已更新。Python 包名与 token-dashboard 命令保持不变。
+- 字体改用系统界面字体，Token 与费用数值使用等宽字体，不再从 Google Fonts 下载字体。可选的离线中日韩字体仍然可用。
+- 卡片、按钮、输入框、表格和图表统一了间距、圆角、阴影和焦点样式，颜色跟随当前主题，深色模式的观感保持一致。
+- Token、费用和消息数使用等宽数字，各列对齐。
+
 ## 2.7.4 - 2026-11-22
 
 ### 新增
