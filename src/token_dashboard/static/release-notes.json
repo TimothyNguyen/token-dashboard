@@ -1,6 +1,18 @@
 {
-  "current": "2.9.1",
+  "current": "2.9.2",
   "releases": [
+    {
+      "version": "2.9.2",
+      "date": "2026-11-29",
+      "sections": [
+        {
+          "type": "fixed",
+          "items": [
+            "The Top Model card now wraps a long model name only after a hyphen, so a narrow card cannot split the name into something that reads as a different model."
+          ]
+        }
+      ]
+    },
     {
       "version": "2.9.1",
       "date": "2026-11-29",

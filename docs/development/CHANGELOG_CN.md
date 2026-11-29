@@ -7,6 +7,12 @@
   [CHANGELOG.md](https://github.com/TimothyNguyen/token-dashboard/blob/main/docs/development/CHANGELOG.md)，本页面在每节末尾附上对应的 PR。
 - 未收录的版本表示尚未翻译，应用内同样回落英文。
 
+## 2.9.2 - 2026-11-29
+
+### 修复
+
+- 「热门模型」卡片现在只在连字符处换行，窄卡片不会把模型名拆成看起来像另一个模型的字样。
+
 ## 2.9.1 - 2026-11-29
 
 ### 修复

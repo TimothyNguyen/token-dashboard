@@ -159,3 +159,14 @@ def test_exact_duration_formatter_reports_the_seconds_the_card_drops(tmp_path: P
         "zero": "0s",
         "negative": "0s",
     }
+
+def test_the_top_model_value_wraps_between_tokens_not_inside_one() -> None:
+    """A model id is hyphenated, so a narrow card may break it after a hyphen.
+
+    `break-all` broke inside the name instead ("gpt-6.1-so" / "l"), which reads as
+    a different model. The card allows a break only where the id already has one.
+    """
+    source = INDEX_HTML.read_text(encoding="utf-8")
+    value = source.split('<div id="topModel"', 1)[1].split(">", 1)[0]
+    assert "break-all" not in value
+    assert "break-words" in value

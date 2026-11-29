@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2.9.2 - 2026-11-29
+
+### Fixed
+
+- The Top Model card breaks a long model id only where the id already breaks — after a hyphen — instead of anywhere it runs out of room. `gpt-6.1-sol` was rendering as `gpt-6.1-so` over `l` in a narrow card, which reads as a different model.
+
 ## 2.9.1 - 2026-11-29
 
 ### Fixed
