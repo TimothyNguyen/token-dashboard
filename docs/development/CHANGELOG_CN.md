@@ -7,6 +7,12 @@
   [CHANGELOG.md](https://github.com/TimothyNguyen/token-dashboard/blob/main/docs/development/CHANGELOG.md)，本页面在每节末尾附上对应的 PR。
 - 未收录的版本表示尚未翻译，应用内同样回落英文。
 
+## 2.9.1 - 2026-11-29
+
+### 修复
+
+- 对于在会话标识出现之前就已记录的用量，现在也能统计会话数。此前 Codex 与 Pi 需要手动重建数据库才会显示会话数；升级后会重新读取一次这些文件。
+
 ## 2.9.0 - 2026-11-29
 
 ### 新增

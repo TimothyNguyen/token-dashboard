@@ -21,7 +21,7 @@ from .usage_buckets import add_bucket, sql_bucket_expression, sql_bucket_key, sq
 logger = logging.getLogger(__name__)
 
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 SIGNATURE_VERSION = 3
 
 
@@ -1580,6 +1580,20 @@ class UsageEntryStore:
                 conn.executemany(
                     "INSERT OR IGNORE INTO usage_entry_candidates VALUES (?, ?, ?, ?)", candidates
                 )
+        if current < 16:
+            # Rows written before session identity existed cannot answer a
+            # per-tool session count, and their parse signature is unchanged,
+            # so sync would never revisit them. Drop that file state and let
+            # the next sync reparse those sources with a session id.
+            conn.execute(
+                """
+                DELETE FROM file_state
+                 WHERE source IN (
+                    SELECT DISTINCT source FROM usage_entries
+                     WHERE session_id IS NULL OR session_id = ''
+                 )
+                """
+            )
         conn.execute(
             "INSERT OR REPLACE INTO meta(key, value) VALUES('schema_version', ?)",
             (str(SCHEMA_VERSION),),

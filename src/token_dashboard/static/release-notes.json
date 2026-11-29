@@ -1,6 +1,18 @@
 {
-  "current": "2.9.0",
+  "current": "2.9.1",
   "releases": [
+    {
+      "version": "2.9.1",
+      "date": "2026-11-29",
+      "sections": [
+        {
+          "type": "fixed",
+          "items": [
+            "Session counts now appear for tools whose history was recorded before session identity existed. Codex and Pi previously showed no sessions until the database was rebuilt by hand; the upgrade re-reads those files once."
+          ]
+        }
+      ]
+    },
     {
       "version": "2.9.0",
       "date": "2026-11-29",

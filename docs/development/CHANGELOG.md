@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2.9.1 - 2026-11-29
+
+### Fixed
+
+- Per-tool session counts no longer stay blank for tools whose stored rows were written before session identity existed. Those rows keep a parse signature the new parser still matches, so synchronization never revisited them, and Codex and Pi reported no sessions at all. The schema step now drops that file state for any source holding an anonymous row, and the next sync reads those files again with a session id.
+
 ## 2.9.0 - 2026-11-29
 
 ### Added

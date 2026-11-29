@@ -10,13 +10,14 @@ API hands the dashboard.
 """
 from __future__ import annotations
 
+import sqlite3
 from datetime import datetime, timezone
 
 import pytest
 
 from token_dashboard import compute
 from token_dashboard.compute import _merge_parsed_usage, compute_usage, parse_entries_json
-from token_dashboard.usage_store import UsageEntryStore
+from token_dashboard.usage_store import SCHEMA_VERSION, UsageEntryStore
 
 BASE_MS = 1_767_000_000_000
 
@@ -260,3 +261,44 @@ def test_store_month_buckets_keep_the_session_count() -> None:
     assert result["apps"]["pi_agent"]["sessions"] == 2
     assert result["total_sessions"] == 2
     assert [bucket["messages"] for bucket in result["sparkline"]["buckets"]] == [1, 1]
+
+
+def test_a_pre_identity_database_reparses_rows_that_cannot_name_a_session(tmp_path):
+    """A row stored before session identity existed reports no session until its
+    file is read again. The parse signature did not change, so sync alone would
+    never revisit it: the schema step has to drop that file state."""
+    db_path = tmp_path / "usage.sqlite3"
+    store = UsageEntryStore(db_path)
+    store._connect().close()  # runs the schema pass
+
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("UPDATE meta SET value = '15' WHERE key = 'schema_version'")
+        conn.execute(
+            """
+            INSERT INTO usage_entries(
+                source, file_path, entry_key, model, provider, timestamp,
+                input, output, cache_read, cache_write, reasoning, cost,
+                message_count, raw_json, billing_json, session_id
+            ) VALUES ('codex', '/gone.jsonl', 'k1', 'model-a', 'provider-a', 1,
+                      10, 5, 0, 0, 0, 0.0, 1, '{}', '', '')
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO file_state(
+                source, path, mtime_ns, size, safe_offset, missing, signature,
+                updated_at_ms, entry_count
+            ) VALUES ('codex', '/gone.jsonl', 1, 2, 0, 0, 'sig', 3, 1)
+            """
+        )
+        conn.commit()
+
+    UsageEntryStore(db_path)._connect().close()
+
+    with sqlite3.connect(db_path) as conn:
+        remaining = conn.execute("SELECT source, path FROM file_state").fetchall()
+        version = conn.execute(
+            "SELECT value FROM meta WHERE key = 'schema_version'"
+        ).fetchone()[0]
+    assert remaining == [], "a source with anonymous rows must be re-parsed"
+    assert version == str(SCHEMA_VERSION)
