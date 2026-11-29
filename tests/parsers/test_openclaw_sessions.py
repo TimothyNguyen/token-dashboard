@@ -1130,7 +1130,9 @@ def test_upgrade_path_parser_version_bump(monkeypatch, tmp_path, caplog):
     whether the fix can reach anyone."""
     from token_dashboard.usage_store import build_source_signature
 
-    assert openclaw.OPENCLAW_PARSER_VERSION == 2
+    # Bumped again for session identity on stored rows; the seeded rows below
+    # are version 1, so the mismatch this test depends on still stands.
+    assert openclaw.OPENCLAW_PARSER_VERSION == 3
     _pricing(monkeypatch, tmp_path)
     a = _sessions_dir(tmp_path, "alpha")
     f1 = _write_jsonl(a / "one.jsonl", [

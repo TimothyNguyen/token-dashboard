@@ -50,7 +50,13 @@ def test_store_buckets_match_live_headlines_with_one_sql_scan(tmp_path, granular
     assert sum(row["cost"] for row in actual["sparkline"]["buckets"]) == pytest.approx(actual["total_cost"])
     assert actual["sparkline"] == live["sparkline"]
     queries = [sql for sql in statements if "FROM usage_entries" in sql and sql.lstrip().upper().startswith("SELECT")]
-    assert len(queries) == 1
+    # Two statements, not one. The buckets fold in a single scan of the grouped
+    # rows; the distinct session count is a separate aggregate over the same
+    # index because it cannot be summed out of per-model groups -- a session that
+    # used two models appears in both of its groups.
+    assert len(queries) == 2, queries
+    assert "COUNT(DISTINCT session_id)" not in queries[0]
+    assert "COUNT(DISTINCT session_id)" in queries[1]
 
 
 def test_bucket_granularity_is_bounded_and_uses_calendar_days():
@@ -320,7 +326,7 @@ def test_bounded_monthly_read_uses_disjoint_indexed_ranges_and_iterable_sources(
             conn.set_trace_callback(None)
             for sql in statements:
                 if sql.lstrip().startswith("SELECT") and "FROM usage_entries" in sql:
-                    plans.extend(conn.execute("EXPLAIN QUERY PLAN " + sql).fetchall())
+                    plans.append((sql, conn.execute("EXPLAIN QUERY PLAN " + sql).fetchall()))
             return result
         return read(run)
 
@@ -330,10 +336,18 @@ def test_bounded_monthly_read_uses_disjoint_indexed_ranges_and_iterable_sources(
     assert result["total_messages"] == 12 * 4
     assert len(result["sparkline"]["buckets"]) == 12
     queries = [sql for sql in statements if sql.lstrip().startswith("SELECT") and "FROM usage_entries" in sql]
-    assert len(queries) == 1
-    assert queries[0].count("UNION ALL") == 11
-    searches = [str(row[3]) for row in plans if "SEARCH usage_entries" in str(row[3])]
+    # The bucket statement and, separately, the distinct-session aggregate (see
+    # test_store_buckets_match_live_headlines_with_one_sql_scan).
+    assert len(queries) == 2, queries
+    bucket_sql, bucket_plan = next(
+        (sql, plan) for sql, plan in plans if "COUNT(DISTINCT session_id)" not in sql
+    )
+    assert bucket_sql.count("UNION ALL") == 11
+    searches = [str(row[3]) for row in bucket_plan if "SEARCH usage_entries" in str(row[3])]
     assert len(searches) == 12 and all("USING INDEX" in row for row in searches)
+    # The session count reads the same window through its own index.
+    session_plan = next(plan for sql, plan in plans if "COUNT(DISTINCT session_id)" in sql)
+    assert any("USING INDEX" in str(row[3]) for row in session_plan)
 
 
 @pytest.mark.parametrize("granularity,first_day,last_day", [

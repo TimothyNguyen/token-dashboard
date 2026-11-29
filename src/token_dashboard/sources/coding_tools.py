@@ -883,23 +883,29 @@ class OpenCodeParser(BaseParser):
             message_table = _opencode_message_table(conn)
             if message_table == "session_message":
                 query = (
-                    "SELECT data, time_created FROM session_message "
+                    "SELECT data, time_created, session_id FROM session_message "
                     "WHERE type = 'assistant' AND time_created >= ? AND time_created < ? "
                     "ORDER BY time_created"
                 )
             else:
                 query = (
-                    "SELECT data, time_created FROM message "
+                    "SELECT data, time_created, session_id FROM message "
                     "WHERE time_created >= ? AND time_created < ? ORDER BY time_created"
                 )
             cur = conn.cursor()
-            cur.execute(query, (s_ms, u_ms))
-            rows = cur.fetchall()
+            try:
+                cur.execute(query, (s_ms, u_ms))
+                rows = cur.fetchall()
+            except sqlite3.OperationalError:
+                # v1 table without the session_id column: the row's own payload
+                # is then the only place a session identity can come from.
+                cur.execute(query.replace(", session_id", "", 1), (s_ms, u_ms))
+                rows = [(*row, "") for row in cur.fetchall()]
         finally:
             conn.close()
 
         out: List[Dict[str, Any]] = []
-        for data_json, ts_ms in rows:
+        for data_json, ts_ms, session_id in rows:
             try:
                 data = json.loads(data_json)
                 tokens = data.get("tokens")
@@ -907,6 +913,9 @@ class OpenCodeParser(BaseParser):
                     continue
                 model, provider = _opencode_model_identity(data)
                 entry = self._build_entry(model, provider, tokens, self._i(ts_ms))
+                # One session per row's own session id: the whole DB holds every
+                # session, so the file is not a stand-in for one.
+                entry["_session_id"] = str(session_id or data.get("sessionID") or "")
                 if timing_enabled():
                     entry["_speed"] = native_message_timing(data)
                 out.append(entry)
@@ -1177,7 +1186,8 @@ class ClineParser(BaseParser):
     # 1: assistant messages with dict metrics, cache-inclusive inputTokens
     #    split into disjoint buckets, source-global "cline:<message id>" key,
     #    pricing-DB cost only.
-    persistent_parser_version = 1
+    # 2: rows carry the session identity they were parsed from.
+    persistent_parser_version = 2
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -1225,6 +1235,9 @@ class ClineParser(BaseParser):
                 "cost": cost,
                 "timestamp": row["ts"],
                 "entry_id": row["entry_id"],
+                # One directory per session; a subagent's sibling file lives in
+                # the same one, so both files count as that session.
+                "_session_id": Path(path_str).parent.name,
                 "_billing": billing,
             })
         return out
@@ -1866,7 +1879,8 @@ class GeminiCLIParser(BaseParser):
     )
     # 1: gemini rows keyed on message id, cached prompt tokens subtracted out
     #    of the inclusive input count, thoughts kept as reasoning.
-    persistent_parser_version = 1
+    # 2: rows carry the session identity they were parsed from.
+    persistent_parser_version = 2
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -1970,6 +1984,9 @@ class GeminiCLIParser(BaseParser):
                     ts_ms = int(ts.timestamp() * 1000)
                     entry = self._build_entry(model, tokens, ts_ms)
                     entry["entry_id"] = f"gemini_cli:{msg_id}"
+                    # One chat file per session, so the file's own name is the
+                    # session identity here.
+                    entry["_session_id"] = Path(path_str).stem
                     out.append(entry)
                 except Exception:
                     continue
@@ -2121,7 +2138,8 @@ class AntigravityCLIParser(BaseParser):
     #    preferred over total-minus-reasoning.
     # 2: rows without a 1.9.4 timestamp (agy 1.2.x) are dated from the steps
     #    they reference; they were stored at timestamp 0 before.
-    persistent_parser_version = 2
+    # 3: rows carry the session identity they were parsed from.
+    persistent_parser_version = 3
 
     # No cached root: the product homes are re-discovered per scan, so a home
     # that appears after startup (a first ACP run) is picked up without a
@@ -2216,6 +2234,8 @@ class AntigravityCLIParser(BaseParser):
             "cost": self.pricing_db.get_cost(model, input_t, output_t, cache_r, cache_w),
             "timestamp": self._i(decoded.get("timestamp")),
             "entry_id": f"antigravity_cli:{db_stem}:{idx}",
+            # The conversation DB stem is the session id on this side too.
+            "_session_id": db_stem,
             "_billing": usage_billing_pricing(
                 [model],
                 input_tokens=input_t,
@@ -2628,7 +2648,8 @@ class GrokParser(BaseParser):
     )
     # 1: inference_done rows attributed to the model announced for their pid,
     #    reasoning folded into output, cached prompt tokens split out of input.
-    persistent_parser_version = 1
+    # 2: rows carry the session identity they were parsed from.
+    persistent_parser_version = 2
 
     _UNKNOWN_MODEL = "grok-unknown"
     _MODEL_EVENTS = frozenset(
@@ -2695,7 +2716,8 @@ class GrokParser(BaseParser):
         return model or None
 
     def _entry(
-        self, pid: Any, loop_index: int, model: str, timestamp: int, input_tokens: int, cache_read: int, output: int
+        self, pid: Any, loop_index: int, model: str, timestamp: int, input_tokens: int, cache_read: int, output: int,
+        session_id: Any = None,
     ) -> Dict[str, Any]:
         entry_id = f"grok:{pid}:{timestamp}:{loop_index}"
         resolved = model or self._UNKNOWN_MODEL
@@ -2715,6 +2737,7 @@ class GrokParser(BaseParser):
             "timestamp": timestamp,
             "message_id": entry_id,
             "entry_id": entry_id,
+            "_session_id": str(session_id or ""),
             "estimated": False,
             # Reasoning is already folded into `output`; Grok has no cache-write
             # dimension, so the billed cache-write bucket stays 0.
@@ -2742,6 +2765,7 @@ class GrokParser(BaseParser):
                     row["input_tokens"],
                     row["cache_read"],
                     row["output"],
+                    row.get("sid"),
                 )
             )
         return out
@@ -3163,7 +3187,8 @@ class CopilotCLIParser(BaseParser):
     )
     # 1: OTel chat spans priced from their own token attributes, events.jsonl
     #    output-only rows emitted when no OTel row already covers them.
-    persistent_parser_version = 1
+    # 2: rows carry the session identity they were parsed from.
+    persistent_parser_version = 2
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -3385,6 +3410,7 @@ class CopilotCLIParser(BaseParser):
 
         def _emit(rec: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             attrs = self._attrs(rec)
+            _session_id = self._get_session_id(attrs, rec)
             tokens = self._parse_otel_tokens(attrs)
             if all(v == 0 for v in tokens.values()):
                 return None
@@ -3420,6 +3446,10 @@ class CopilotCLIParser(BaseParser):
                 "cost": cost,
                 "timestamp": ts_ms,
                 "entry_id": str(attrs.get("gen_ai.response.id") or rec.get("traceId") or ""),
+                # A chat span belongs to the CLI session its attributes name;
+                # the parser's own "unknown-session" fallback is not an
+                # identity, so it leaves the row unmeasured instead.
+                "_session_id": _session_id if _session_id != "unknown-session" else "",
             }
 
         # ChatSpan: always emit
@@ -3571,6 +3601,7 @@ class CopilotCLIParser(BaseParser):
                             "cost": self.pricing_db.get_cost(model, 0, output_t, 0, 0),
                             "timestamp": ts_ms,
                             "entry_id": f"copilot_event:{dedup_key}" if dedup_key else "",
+                            "_session_id": Path(path_str).parents[1].name,
                             "_billing": usage_billing_pricing([model], output_tokens=output_t),
                         })
             except Exception:
@@ -3867,7 +3898,8 @@ class HermesParser(BaseParser):
     #    carried by exactly one row. Version 2 dropped a recorded provider,
     #    froze a repricable cost at a sibling's recorded charge, and counted one
     #    message too many per extra model, so its stored rows are wrong.
-    persistent_parser_version = 3
+    # 4: rows carry the session identity they were parsed from.
+    persistent_parser_version = 4
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -4026,6 +4058,7 @@ class HermesParser(BaseParser):
                 "timestamp": hermes_group_timestamp_ms(group, base_ts),
                 "messageCount": msg_count if index == marker else 0,
                 "entry_id": hermes_group_id(sid, group, part["name"]),
+                "_session_id": str(sid),
                 "_billing": billing,
             })
         return entries
@@ -4092,6 +4125,7 @@ class HermesParser(BaseParser):
             # correctly instead of treating each row as a single message.
             "messageCount": hermes_int(message_count),
             "entry_id": f"hermes:{sid}",
+            "_session_id": str(sid),
             "_billing": billing,
         }
 
@@ -4235,7 +4269,7 @@ class MimoParser(BaseParser):
                     imported_ids = _mimo_imported_message_ids(conn)
                     cur.execute(
                         """
-                        SELECT id, data, time_created
+                        SELECT id, data, time_created, session_id
                         FROM message
                         WHERE time_created >= ? AND time_created < ?
                         ORDER BY time_created
@@ -4245,7 +4279,7 @@ class MimoParser(BaseParser):
                     rows = cur.fetchall()
                 finally:
                     conn.close()
-                for msg_id, data_json, ts_ms in rows:
+                for msg_id, data_json, ts_ms, session_id in rows:
                     try:
                         if str(msg_id) in imported_ids:
                             continue
@@ -4257,6 +4291,7 @@ class MimoParser(BaseParser):
                             continue
                         entry = self._build_entry(data, self._i(ts_ms))
                         entry["entry_id"] = f"mimo:{msg_id}"
+                        entry["_session_id"] = str(session_id or "")
                         if timing_enabled():
                             entry["_speed"] = native_message_timing(data, source="mimo")
                         out.append(entry)
@@ -4551,6 +4586,7 @@ class ZCodeParser(BaseParser):
             "cost": cost,
             "timestamp": int(row["started_at"]),
             "entry_id": f"zcode:{row['id']}",
+            "_session_id": str(row["session_id"] or ""),
         }
 
     def _parse_all(self) -> List[Dict[str, Any]]:
@@ -4739,6 +4775,7 @@ class QoderIdeParser(BaseParser):
             "cost": self.pricing_db.get_cost(model, input_t, output, cached, 0),
             "timestamp": int(row["gmt_create"] or 0),
             "entry_id": f"qoder:{row['id']}",
+            "_session_id": str(row["session_id"] or ""),
         }
 
     def _parse_all(self) -> Tuple[List[Dict[str, Any]], bool]:
@@ -5716,7 +5753,8 @@ class QoderCliParser(BaseParser):
     # 2: same request_id-keyed merge, but per-model context windows (run-log
     #    evidence) change which records survive and their recovered input, so
     #    rows stored under v1 must not be served beside v2 output.
-    persistent_parser_version = 2
+    # 3: rows carry the session identity they were parsed from.
+    persistent_parser_version = 3
 
     # Aliases of the module constants: the candidate builders moved to module
     # scope so the Sessions harness consumes the SAME builders, and every
@@ -5839,6 +5877,9 @@ class QoderCliParser(BaseParser):
         # another are complementary and merge.
         transcript_cands: Dict[str, Dict[str, Any]] = {}
         segment_cands: Dict[str, Dict[str, Any]] = {}
+        # Session provenance is per file, not per candidate dict, so it is
+        # carried alongside the surviving row rather than merged into it.
+        session_by_rid: Dict[str, str] = {}
         for path in self._discovered_files():
             # Whole-source correctness: an open/read failure on ANY
             # discovered file aborts the whole parse. sync_source computes
@@ -5856,15 +5897,18 @@ class QoderCliParser(BaseParser):
                 rid = cand["rid"]
                 if rid not in target:
                     target[rid] = cand["cand"]
+                    session_by_rid[rid] = str(cand.get("session_id") or "")
         entries: List[Dict[str, Any]] = []
         for rid, tcand in transcript_cands.items():
             scand = segment_cands.pop(rid, None)
             entry = self._merged_entry(rid, tcand, scand, effective_rate)
             if entry is not None:
+                entry["_session_id"] = session_by_rid.get(rid, "")
                 entries.append(entry)
         for rid, scand in segment_cands.items():
             entry = self._merged_entry(rid, None, scand, effective_rate)
             if entry is not None:
+                entry["_session_id"] = session_by_rid.get(rid, "")
                 entries.append(entry)
         entries.sort(key=lambda e: e["timestamp"])
         # Two causes, two pieces of advice, and each cause speaks once per
@@ -6399,7 +6443,8 @@ class WorkBuddyParser(BaseParser):
     #    display while billing uses the full completion, cache writes held at 0
     #    until the vendor's write-slice semantics are verified.
     # 2: include usage-bearing function calls and other row types (#246).
-    persistent_parser_version = 2
+    # 3: rows carry the session identity they were parsed from.
+    persistent_parser_version = 3
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -6490,7 +6535,7 @@ class WorkBuddyParser(BaseParser):
             "credit": credit,
         }
 
-    def _build_entry(self, usage: Dict[str, Any], ts_ms: int, call_id: str) -> Dict[str, Any]:
+    def _build_entry(self, usage: Dict[str, Any], ts_ms: int, call_id: str, session_id: str = "") -> Dict[str, Any]:
         prompt = usage["prompt"]
         cached = usage["cached"]
         completion = usage["completion"]
@@ -6526,9 +6571,11 @@ class WorkBuddyParser(BaseParser):
             "entry_id": f"workbuddy:{call_id}",
             "message_id": call_id,
             "timestamp": int(ts_ms),
+            # The transcript file is named after its session.
+            "_session_id": session_id,
         }
 
-    def _entry_from_row(self, record: Dict[str, Any], seen_call_ids: set) -> Optional[Dict[str, Any]]:
+    def _entry_from_row(self, record: Dict[str, Any], seen_call_ids: set, session_id: str = "") -> Optional[Dict[str, Any]]:
         pd = record.get("providerData")
         if not isinstance(pd, dict):
             return None
@@ -6542,7 +6589,7 @@ class WorkBuddyParser(BaseParser):
         if call_id in seen_call_ids:
             return None
         seen_call_ids.add(call_id)
-        return self._build_entry(usage, ts_ms, call_id)
+        return self._build_entry(usage, ts_ms, call_id, session_id)
 
     def _file_signatures(self) -> tuple:
         # The shared scan keeps Overview and the sessions harness reading the
@@ -6553,6 +6600,7 @@ class WorkBuddyParser(BaseParser):
         out: List[Dict[str, Any]] = []
         seen_call_ids: set[str] = set()
         for path_str, _, _ in self._file_signatures():
+            session_id = Path(path_str).stem
             try:
                 handle = open(path_str, "r", encoding="utf-8")
             except OSError:
@@ -6565,7 +6613,7 @@ class WorkBuddyParser(BaseParser):
                     try:
                         record = json.loads(line)
                         entry = (
-                            self._entry_from_row(record, seen_call_ids)
+                            self._entry_from_row(record, seen_call_ids, session_id)
                             if isinstance(record, dict)
                             else None
                         )
@@ -6701,7 +6749,8 @@ class ZedParser(BaseParser):
     # 1: one entry per non-zero thread, cache-exclusive TokenUsage mapped
     #    pass-through, row timestamp and bucketing from updated_at,
     #    pricing-DB cost only.
-    persistent_parser_version = 1
+    # 2: rows carry the session identity they were parsed from.
+    persistent_parser_version = 2
 
     # (thread id, updated_at) -> (input, cacheRead, cacheWrite, output,
     # provider, model, has_usage).
@@ -6858,6 +6907,8 @@ class ZedParser(BaseParser):
                     "cost": self.pricing_db.get_cost(model, input_t, output_t, cache_r, cache_w),
                     "timestamp": ts_ms,
                     "entry_id": f"zed:{row_id}",
+                    # One thread row is one agent session.
+                    "_session_id": row_id,
                     "_billing": usage_billing_pricing(
                         [model],
                         input_tokens=input_t,
@@ -7367,7 +7418,8 @@ class MuseParser(BaseParser):
     )
     # 2: Meta's counted-once cache policy and cross-file stable-key ownership
     #    are active for the registered source.
-    persistent_parser_version = 2
+    # 3: rows carry the session identity they were parsed from.
+    persistent_parser_version = 3
 
     # Class-level defaults mirror the module constants. Tests override them on
     # the instance when exercising other provider conventions.
@@ -7760,6 +7812,12 @@ class MuseParser(BaseParser):
         'most recent' model exactly when it matters."""
         path = str(file_sig[0])
         ceiling = int(file_sig[1]) // 1000 + _MUSE_FUTURE_SLACK_US  # ns -> us, +1 day
+        # A subagent transcript sits two directories below its session
+        # (<uuid>/subagent/<child>/session.jsonl); treating the child directory
+        # as the session would report one session per subagent.
+        log_dir = Path(path).parent
+        session_dir = log_dir.parent.parent if log_dir.parent.name == "subagent" else log_dir
+        session_id = session_dir.name
         out: List[Dict[str, Any]] = []
         # state: (position, model_or_None, provider_or_None, run_id_or_None, scope).
         # Provider is state, not a scalar: MSP selection carries providerId
@@ -7874,6 +7932,7 @@ class MuseParser(BaseParser):
                 ),
                 "entry_id": f"muse:{rec.get('id')}",
                 "timestamp": int(rec.get("recorded_at")) // 1000,
+                "_session_id": session_id,
             }
             estimated = self._estimate_flag(usage, (rec.get("payload") or {}).get("event") or {})
             if estimated is not None:
@@ -8108,7 +8167,8 @@ class CrushParser(BaseParser):
     #    pricing-DB cost only (sessions.cost ignored).
     # 2: copied sessions across project databases bill once, owned by the
     #    earliest (timestamp, file_path), matching the usage store.
-    persistent_parser_version = 2
+    # 3: rows carry the session identity they were parsed from.
+    persistent_parser_version = 3
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -8182,6 +8242,9 @@ class CrushParser(BaseParser):
                 "cost": self.pricing_db.get_cost(model, input_t, output_t, 0, 0),
                 "timestamp": ts_ms,
                 "entry_id": f"crush:{sid}",
+                # Crush stores one row per session, so the row's own id is the
+                # session identity.
+                "_session_id": sid,
                 "_billing": usage_billing_pricing(
                     [model],
                     input_tokens=input_t,
@@ -8289,7 +8352,8 @@ class MiniMaxCodeParser(BaseParser):
     )
     # 1: disjoint buckets from the usage object verbatim, priced from the
     #    pricing DB; message_id keys.
-    persistent_parser_version = 1
+    # 2: rows carry the session identity they were parsed from.
+    persistent_parser_version = 2
     # Re-armed by _parse_all each pass; guards the one-warning drift signal.
     _drift_warned = False
 
@@ -8303,7 +8367,7 @@ class MiniMaxCodeParser(BaseParser):
             items.append((str(path), int(stat.st_mtime_ns), int(stat.st_size)))
         return tuple(items)
 
-    def _entry_from_row(self, record: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def _entry_from_row(self, record: Dict[str, Any], session_id: str = "") -> Optional[Dict[str, Any]]:
         msg = record.get("message")
         if not isinstance(msg, dict) or msg.get("role") != "assistant":
             return None
@@ -8353,6 +8417,8 @@ class MiniMaxCodeParser(BaseParser):
             "cost": self.pricing_db.get_cost(model, input_t, output_t, cache_r, cache_w),
             "timestamp": int(ts_ms),
             "entry_id": f"minimax:{msg_id}" if msg_id else "",
+            # One transcript directory per session (v2-final-dated-session).
+            "_session_id": session_id,
             "_billing": usage_billing_pricing(
                 [model],
                 input_tokens=input_t,
@@ -8374,6 +8440,9 @@ class MiniMaxCodeParser(BaseParser):
         anonymous: List[Dict[str, Any]] = []
         self._drift_warned = False
         for path_str, _, _ in self._file_signatures():
+            # The session is the directory holding the transcript, not the file:
+            # its name is the client's own session stamp.
+            session_id = Path(path_str).parent.name
             try:
                 handle = open(path_str, "r", encoding="utf-8")
             except OSError:
@@ -8386,7 +8455,7 @@ class MiniMaxCodeParser(BaseParser):
                     try:
                         record = json.loads(line)
                         entry = (
-                            self._entry_from_row(record)
+                            self._entry_from_row(record, session_id)
                             if isinstance(record, dict)
                             else None
                         )
@@ -8847,6 +8916,7 @@ class DevinParser(BaseParser):
             "cost": self.pricing_db.get_cost(model, input_t, output_t, cache_r, cache_w),
             "timestamp": int(ts_ms),
             "entry_id": entry_id,
+            "_session_id": session_id,
         }
 
     # -- collect ---------------------------------------------------------------
@@ -9116,7 +9186,8 @@ class FreebuffParser(BaseParser):
     #    (claude-code and codex write to their own native logs, which TokenDashboard
     #    already parses; counting them here would double-count).
     # 4: parse with the default harness captured in the stored sync context.
-    persistent_parser_version = 4
+    # 5: rows carry the session identity they were parsed from.
+    persistent_parser_version = 5
 
     def __init__(self, pricing_db: PricingDatabase):
         super().__init__(pricing_db)
@@ -9250,6 +9321,7 @@ class FreebuffParser(BaseParser):
         usage: Dict[str, Any],
         ts_ms: int,
         entry_id: str,
+        session_id: str = "",
     ) -> Optional[Dict[str, Any]]:
         """One normalized usage entry, or None when the usage is empty."""
         buckets = self._split_buckets(usage)
@@ -9286,6 +9358,8 @@ class FreebuffParser(BaseParser):
             "cost": cost,
             "timestamp": ts_ms,
             "entry_id": entry_id,
+            # Freebuff bills per thread, so the thread is the session.
+            "_session_id": session_id,
             "_billing": usage_billing_pricing(
                 candidates,
                 input_tokens=fresh_input,
@@ -9369,6 +9443,7 @@ class FreebuffParser(BaseParser):
                 usage=usage,
                 ts_ms=self._i(row["ts"]),
                 entry_id=f"freebuff:{row['thread_id']}:{row['seq']}",
+                session_id=str(row["thread_id"] or ""),
             )
             if entry is not None:
                 out.append(entry)
@@ -9437,6 +9512,7 @@ class FreebuffParser(BaseParser):
                 usage=usage,
                 ts_ms=ts_ms,
                 entry_id=f"freebuff:{row['thread_id']}:receipt:{row['id']}",
+                session_id=str(row["thread_id"] or ""),
             )
             if entry is not None:
                 out.append(entry)

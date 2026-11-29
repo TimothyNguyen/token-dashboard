@@ -689,3 +689,39 @@ def test_v2_only_database_without_assistants_is_empty(tmp_path, control_type):
     assert OpenCodeParser(PricingDatabase())._query_db(db, 0, UNTIL) == []
     assert sessions._load_opencode_sessions_scalar(db) == {}
     assert sessions._load_opencode_sessions_raw_json(db) == {}
+
+
+def test_usage_rows_carry_their_own_session_id(monkeypatch, tmp_path):
+    """Every row names the session it belongs to.
+
+    The OpenCode DB holds every session in one file, so a per-tool session count
+    can only come from the row's own ``session_id``; the file is not a stand-in
+    for one. Both schemas carry the column, and the usage entry has to expose it
+    as the private identity the aggregator counts.
+    """
+    xdg = tmp_path / "xdg"
+    monkeypatch.setenv("XDG_DATA_HOME", str(xdg))
+    _make_v2_message_db(
+        xdg / "opencode" / "opencode.db",
+        [(TS_COLD, "assistant", _v2_assistant(input=10, output=1, cache={"read": 0, "write": 0}))],
+    )
+
+    _fresh_caches()
+    entries = OpenCodeParser(PricingDatabase()).collect(None, None)
+
+    assert [entry["_session_id"] for entry in entries] == ["sess-1"]
+
+
+def test_legacy_v1_rows_carry_their_session_id(monkeypatch, tmp_path):
+    """A v1 message table keeps the column the count needs."""
+    xdg = tmp_path / "xdg"
+    monkeypatch.setenv("XDG_DATA_HOME", str(xdg))
+    db = _make_v1_message_db(
+        xdg / "opencode" / "opencode.db",
+        [(TS_COLD, _v1_assistant(input=10, output=1, cache={"read": 0, "write": 0}))],
+    )
+
+    _fresh_caches()
+    entries = OpenCodeParser(PricingDatabase())._query_db(db, 0, TS_WARM)
+
+    assert [entry["_session_id"] for entry in entries] == ["sess-1"]

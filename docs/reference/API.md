@@ -445,8 +445,9 @@ Aggregated token usage and cost across all configured tools.
 | `total_tokens` | int | Total tokens across all tools |
 | `total_cost` | float | Total cost in USD |
 | `total_messages` | int | Total assistant/user message count |
+| `total_sessions` | int | Agent sessions across the tools that measured one, summed per tool. A session stays one session however many models it used. Tools that report no session identity (an older store, or a source with no such concept) contribute nothing rather than zero |
 | `sparkline` | object\|null | Matching local-time buckets from the same aggregation as the totals; hourly for one calendar day, daily for 2–31 days, monthly for 32–366 days, `null` for longer or unsupported windows |
-| `by_tool` | object | Per-tool aggregates: `{ tool_name: { tokens, cost } }` |
+| `by_tool` | object | Per-tool aggregates: `{ tool_name: { tokens, cost, messages, sessions } }`. `messages` is the turn count and `sessions` the distinct agent-session count for the period; `sessions` is `null` when that tool's rows carried no session identity, which is a different fact from zero |
 | `apps` | object | Per-app detailed breakdown (includes `tokens_in`, `tokens_out`, `tokens_cache`, `cost`, `messages`, `models[]`) |
 | `coding_apps` | object | Same shape as `apps`, filtered to coding tools (excludes browser/research tools) |
 | `coding_models` | array | Flat list of models from coding apps, each tagged with `source` |
@@ -556,7 +557,8 @@ Per-tool breakdown limited to coding apps (excludes auxiliary tools like browser
 | `total_tokens` | int | Sum across coding tools |
 | `total_cost` | float | Sum in USD |
 | `total_messages` | int | Message count |
-| `apps` | object | Same per-app shape as `/api/usage` `apps` field |
+| `total_sessions` | int | Distinct agent sessions across the sources that reported one (see `/api/usage`) |
+| `apps` | object | Same per-app shape as `/api/usage` `apps` field, including `sessions` when the source measured one |
 
 ---
 

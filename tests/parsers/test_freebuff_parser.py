@@ -587,7 +587,7 @@ def test_registered_and_declares_capabilities():
     assert parser.sync_capability.session_store is False
     # Stored persistently, so it must declare an identity (the registry test
     # in test_usage_cache_identity enforces the same rule globally).
-    assert parser.persistent_parser_version == 4
+    assert parser.persistent_parser_version == 5
     assert parser.persistent_parser_signature()["object"].endswith("FreebuffParser")
 
 

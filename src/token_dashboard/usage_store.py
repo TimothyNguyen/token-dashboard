@@ -21,7 +21,7 @@ from .usage_buckets import add_bucket, sql_bucket_expression, sql_bucket_key, sq
 logger = logging.getLogger(__name__)
 
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 SIGNATURE_VERSION = 3
 
 
@@ -986,6 +986,18 @@ def _entry_for_storage(entry: dict[str, Any]) -> Optional[dict[str, Any]]:
     return raw
 
 
+def _entry_session_id(entry: dict[str, Any]) -> str:
+    """Session identity a parser attached to one usage row, as a stored column.
+
+    ``_session_id`` is a private key stripped from the public payload, so the
+    count has to be read from the row's own column. Empty is "this parser has
+    no session identity for this row", which is what keeps a source unmeasured
+    rather than counted as zero.
+    """
+    value = entry.get("_session_id")
+    return str(value).strip() if value else ""
+
+
 def _speed_for_storage(entry: dict[str, Any]) -> dict[str, Any]:
     """Canonical output-speed statistics for one row.
 
@@ -1292,6 +1304,7 @@ class UsageEntryStore:
                 reasoning INTEGER NOT NULL DEFAULT 0,
                 cost REAL NOT NULL DEFAULT 0,
                 message_count INTEGER NOT NULL DEFAULT 1,
+                session_id TEXT NOT NULL DEFAULT '',
                 raw_json TEXT NOT NULL,
                 billing_json TEXT NOT NULL DEFAULT '',
                 cost_authoritative INTEGER NOT NULL DEFAULT 0
@@ -1377,6 +1390,17 @@ class UsageEntryStore:
             conn.execute(
                 "ALTER TABLE usage_entries ADD COLUMN cost_authoritative INTEGER NOT NULL DEFAULT 0"
             )
+        if "session_id" not in columns:
+            # Additive, like the columns above it: a database written before the
+            # session count existed keeps its rows and gains an empty column,
+            # which reads as "no session identity measured" rather than zero.
+            conn.execute("ALTER TABLE usage_entries ADD COLUMN session_id TEXT NOT NULL DEFAULT ''")
+        # Outside the branch and outside the script above: an older table does
+        # not have the column until the ALTER just above has run.
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_usage_entries_source_session "
+            "ON usage_entries(source, session_id)"
+        )
         file_columns = {str(row["name"]) for row in conn.execute("PRAGMA table_info(file_state)").fetchall()}
         if "safe_offset" not in file_columns:
             conn.execute("ALTER TABLE file_state ADD COLUMN safe_offset INTEGER NOT NULL DEFAULT 0")
@@ -1861,8 +1885,8 @@ class UsageEntryStore:
                     INSERT INTO usage_entries (
                         source, file_path, entry_key, model, provider, timestamp,
                         input, output, cache_read, cache_write, reasoning,
-                        cost, message_count, raw_json, billing_json, cost_authoritative
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        cost, message_count, session_id, raw_json, billing_json, cost_authoritative
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     [
                         (
@@ -1879,6 +1903,7 @@ class UsageEntryStore:
                             e["reasoning"],
                             e["cost"],
                             e["messageCount"],
+                            _entry_session_id(e),
                             stable_json(public_usage_entry(e)),
                             _billing_json(e),
                             _entry_cost_authoritative(e),
@@ -2013,6 +2038,7 @@ class UsageEntryStore:
                     entry["source"], path, entry["entry_key"], entry["model"], entry["provider"],
                     entry["timestamp"], entry["input"], entry["output"], entry["cacheRead"],
                     entry["cacheWrite"], entry["reasoning"], entry["cost"], entry["messageCount"],
+                    _entry_session_id(entry),
                     stable_json(public_usage_entry(entry)), _billing_json(entry), _entry_cost_authoritative(entry),
                 ))
             conn.executemany(insert_sql, values)
@@ -2417,8 +2443,8 @@ class UsageEntryStore:
                         INSERT INTO usage_entries (
                             source, file_path, entry_key, model, provider, timestamp,
                             input, output, cache_read, cache_write, reasoning,
-                            cost, message_count, raw_json, billing_json, cost_authoritative
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            cost, message_count, session_id, raw_json, billing_json, cost_authoritative
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(source, entry_key) WHERE entry_key != ''
                         DO UPDATE SET
                             file_path = excluded.file_path,
@@ -2432,6 +2458,7 @@ class UsageEntryStore:
                             reasoning = excluded.reasoning,
                             cost = excluded.cost,
                             message_count = excluded.message_count,
+                            session_id = excluded.session_id,
                             raw_json = excluded.raw_json,
                             billing_json = excluded.billing_json,
                             cost_authoritative = excluded.cost_authoritative
@@ -2446,8 +2473,8 @@ class UsageEntryStore:
                         INSERT OR REPLACE INTO usage_entries (
                             source, file_path, entry_key, model, provider, timestamp,
                             input, output, cache_read, cache_write, reasoning,
-                            cost, message_count, raw_json, billing_json, cost_authoritative
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            cost, message_count, session_id, raw_json, billing_json, cost_authoritative
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """
                 for (path, mtime_ns, size), entries, safe_offset, appended in parsed:
                     if not appended:
@@ -2503,6 +2530,7 @@ class UsageEntryStore:
                                     e["reasoning"],
                                     e["cost"],
                                     e["messageCount"],
+                                    _entry_session_id(e),
                                     stable_json(public_usage_entry(e)),
                                     _billing_json(e),
                                     _entry_cost_authoritative(e),
@@ -2644,6 +2672,10 @@ class UsageEntryStore:
         """Return parse_entries_json-compatible aggregates using SQL grouping."""
         sources = tuple(sources) if sources is not None else None
         where, args = self._where(sources=sources, since=since, until=until)
+        # Kept aside because the monthly branch below replaces both with the
+        # monthly grouping's own statement, and the session count is a second
+        # statement over the same window.
+        session_where, session_args = where, list(args)
         query = """
             SELECT
                 source,
@@ -2674,6 +2706,7 @@ class UsageEntryStore:
             query += " GROUP BY source, provider, model" + (", bucket" if bucket_granularity else "")
 
         rows = self._read_priced(lambda conn: conn.execute(query, args).fetchall())
+        session_counts = self._source_session_counts(session_where, session_args)
 
         # Fold the finer groups back into the original model rows. This is still
         # one priced snapshot, with each input row read once, never a separate
@@ -2803,12 +2836,17 @@ class UsageEntryStore:
         for app_ref in apps.values():
             app_ref["models"].sort(key=model_rank_key)
             app_ref["cache_hit_rate"] = _cache_hit_rate(app_ref["tokens_in"], app_ref["tokens_cache"])
+        for source, count in session_counts.items():
+            app_ref = apps.get(source)
+            if app_ref is not None:
+                app_ref["sessions"] = count
         all_models.sort(key=model_rank_key)
 
         result = {
             "total_cost": total_cost,
             "total_tokens": total_tokens,
             "total_messages": total_messages,
+            "total_sessions": sum(int(app.get("sessions", 0) or 0) for app in apps.values()),
             "cache_hit_rate": _cache_hit_rate(total_in, total_cache),
             "apps": apps,
             "all_models": all_models,
@@ -2816,6 +2854,33 @@ class UsageEntryStore:
         if bucket_granularity:
             result["sparkline"] = {"granularity": bucket_granularity, "buckets": [buckets[key] for key in sorted(buckets)]}
         return result
+
+    def _source_session_counts(
+        self,
+        where: list[str],
+        args: list[Any],
+        conn: Optional[sqlite3.Connection] = None,
+    ) -> dict[str, int]:
+        """Distinct session identities per source over the same window.
+
+        Sessions cannot be summed out of the model groups: one session that used
+        two models appears under both, so a per-model count would count it twice.
+        This is one extra indexed read of the same rows, not a second pass over
+        any source file, and a source whose parser attaches no session id stays
+        absent instead of reading as zero.
+
+        Pass ``conn`` to read inside a snapshot the caller already holds, so both
+        answers describe the same generation of the table.
+        """
+        query = "SELECT source, COUNT(DISTINCT session_id) AS sessions FROM usage_entries WHERE session_id != ''"
+        if where:
+            query += " AND " + " AND ".join(where)
+        query += " GROUP BY source"
+        if conn is not None:
+            rows = conn.execute(query, args).fetchall()
+        else:
+            rows = self._read_priced(lambda live: live.execute(query, args).fetchall())
+        return {str(row["source"]): int(row["sessions"] or 0) for row in rows}
 
     def contribution_days(
         self,

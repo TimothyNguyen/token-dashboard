@@ -15843,8 +15843,11 @@
         totalMessagesEl.textContent = formatNumber(msgVal);
         // The Messages card is already exact, so its readout earns its keep the
         // same way the Tokens one does: it carries the unit the narrow card has no
-        // room to print.
-        setKpiExactReadout('totalMessages', 'totalMessagesExact', msgVal > 0 ? `${formatNumber(msgVal)} ${t('messagesUnit')}` : '');
+        // room to print, plus the session count that sits beside it in the API.
+        const sessionsVal = data.total_sessions === null || data.total_sessions === undefined
+          ? null : Number(data.total_sessions) || 0;
+        const sessionSuffix = sessionsVal ? ` \u00b7 ${formatNumber(sessionsVal)} ${t('sessions')}` : '';
+        setKpiExactReadout('totalMessages', 'totalMessagesExact', msgVal > 0 ? `${formatNumber(msgVal)} ${t('messagesUnit')}${sessionSuffix}` : '');
         // Unpriced models keep the $0 "FREE" state, and a zero target still
         // animates so a later range counts from 0 rather than a stale value.
         // The frames are whole numbers: a mid-animation "74,745,113.682" is wider
@@ -18522,9 +18525,11 @@
       const table = tbody.closest('table');
       if (table) setupBreakdownSort(table, 'tools', () => updateToolsTable(lastByTool));
 
-      // Sessions and runtime come from /api/active-time, messages from the tools
-      // facet. Both land after /api/usage does, so the table is painted twice: an
-      // absent figure is an em dash, which is a different fact from a zero.
+      // /api/usage now carries the per-tool session and message counts beside its
+      // token and cost totals, so the cells can be right on the first paint. The
+      // activity and facet payloads remain as the fallback for a server that
+      // predates them; an absent figure is still an em dash, which is a different
+      // fact from a zero.
       const activity = overviewActiveTimeState.data?.by_tool || {};
       const messageCounts = overviewFacetsState.toolMessages;
       const rows = Object.entries(byTool || {})
@@ -18533,11 +18538,15 @@
           tool,
           tokens: Number(data.tokens || 0),
           cache_hit_rate: data.cache_hit_rate,
-          sessions: activity[tool] ? Number(activity[tool].session_count) || 0 : null,
+          sessions: data.sessions !== null && data.sessions !== undefined
+            ? Number(data.sessions) || 0
+            : activity[tool] ? Number(activity[tool].session_count) || 0 : null,
           activeMs: activity[tool] ? Number(activity[tool].active_ms_sum) || 0 : null,
           cost: Number(data.cost || 0),
-          messages: messageCounts && messageCounts[tool] !== undefined
-            ? Number(messageCounts[tool]) || 0 : null,
+          messages: data.messages !== null && data.messages !== undefined
+            ? Number(data.messages) || 0
+            : messageCounts && messageCounts[tool] !== undefined
+              ? Number(messageCounts[tool]) || 0 : null,
         }));
 
       if (rows.length === 0) {

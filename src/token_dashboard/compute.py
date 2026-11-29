@@ -278,13 +278,34 @@ def _collect_live_coding_entries(
         return []
     tracker.collect(since, until, sources)
     # Live rows carry the same private billing provenance stored rows do; strip
-    # it here so the live and cached paths hand callers identical shapes.
-    return [public_usage_entry(entry) for entry in tracker.to_json().get("entries", [])]
+    # it here so the live and cached paths hand callers identical shapes. The one
+    # private key kept is the session identity: the store answers the per-tool
+    # session count from its own column, and dropping it here would leave every
+    # live-only source (OpenCode among them) reporting no sessions.
+    out: list[dict[str, Any]] = []
+    for entry in tracker.to_json().get("entries", []):
+        public = public_usage_entry(entry)
+        session_id = entry.get("_session_id")
+        if session_id:
+            public["_session_id"] = str(session_id)
+        out.append(public)
+    return out
 
 
 def _merge_parsed_usage(parts: list[Dict[str, Any]]) -> Dict[str, Any]:
     apps: Dict[str, Any] = {}
     all_models_dict: Dict[tuple[str, str], Any] = {}
+    # Sessions stay a source-level count: two models of one session must not be
+    # counted twice, so they are never summed out of the model rows. Parts are
+    # disjoint in source (persistent store vs live parsers), so adding them is
+    # exact rather than an over-count.
+    source_sessions: Dict[str, int] = {}
+
+    for part in parts:
+        for source, app in (part.get("apps") or {}).items():
+            count = app.get("sessions")
+            if count is not None:
+                source_sessions[str(source)] = source_sessions.get(str(source), 0) + int(count or 0)
 
     for part in parts:
         for row in part.get("all_models", []) or []:
@@ -366,12 +387,15 @@ def _merge_parsed_usage(parts: list[Dict[str, Any]]) -> Dict[str, Any]:
             global_ref["cost"] += cost
             global_ref["messages"] += messages
 
-    for app_data in apps.values():
+    for source, app_data in apps.items():
         app_data["models"] = sorted(app_data["models_dict"].values(), key=model_rank_key)
         del app_data["models_dict"]
         for model_ref in app_data["models"]:
             model_ref["cache_hit_rate"] = cache_hit_rate(model_ref["tokens_in"], model_ref["tokens_cache"])
         app_data["cache_hit_rate"] = cache_hit_rate(app_data["tokens_in"], app_data["tokens_cache"])
+        sessions = source_sessions.get(str(source))
+        if sessions is not None:
+            app_data["sessions"] = sessions
 
     all_models = sorted(all_models_dict.values(), key=model_rank_key)
     for row in all_models:
@@ -383,6 +407,7 @@ def _merge_parsed_usage(parts: list[Dict[str, Any]]) -> Dict[str, Any]:
         "total_cost": sum(x["cost"] for x in all_models),
         "total_tokens": sum(x["tokens"] for x in all_models),
         "total_messages": sum(x["messages"] for x in all_models),
+        "total_sessions": sum(source_sessions.values()),
         "cache_hit_rate": cache_hit_rate(total_in, total_cache),
         "apps": apps,
         "all_models": all_models,
@@ -490,6 +515,11 @@ def parse_entries_json(data: Dict[str, Any], *, granularity: Optional[str] = Non
     canonical_models = {}
     apps: Dict[str, Any] = {}
     all_model_refs = {}
+    # Distinct session identities per source. One message-level entry per turn
+    # is not a session count: rows of one session repeat its id, so the count
+    # has to be a set, and it stays per source instead of per model so a
+    # session that switched models is still one session.
+    source_sessions: Dict[str, set[str]] = {}
 
     for entry in entries:
         source = entry.get("source", "unknown")
@@ -533,6 +563,9 @@ def parse_entries_json(data: Dict[str, Any], *, granularity: Optional[str] = Non
                 pricing_db = PricingDatabase()
             cost = pricing_db.get_cost(full_model_name, input_raw, tokens_out, cache_read, cache_write)
         messages = entry_message_count(entry)
+        session_id = entry.get("_session_id")
+        if session_id:
+            source_sessions.setdefault(source, set()).add(str(session_id))
         if granularity and source.lower() != "openclaw":
             stamp = int(entry.get("timestamp", 0) or 0)
             if stamp > 0:
@@ -578,7 +611,7 @@ def parse_entries_json(data: Dict[str, Any], *, granularity: Optional[str] = Non
         model_ref["cost"] += cost
         model_ref["messages"] += messages
 
-    for app_data in apps.values():
+    for source, app_data in apps.items():
         app_data["models"] = sorted(app_data["models_dict"].values(), key=model_rank_key)
         del app_data["models_dict"]
         # These integer app totals are already counted in its model rows. Fold
@@ -589,6 +622,12 @@ def parse_entries_json(data: Dict[str, Any], *, granularity: Optional[str] = Non
         for model_ref in app_data["models"]:
             model_ref["cache_hit_rate"] = cache_hit_rate(model_ref["tokens_in"], model_ref["tokens_cache"])
         app_data["cache_hit_rate"] = cache_hit_rate(app_data["tokens_in"], app_data["tokens_cache"])
+        # Absent means the source reported no session identity for these rows
+        # (older stores, or a tool that has none); zero would read as "this
+        # tool ran no sessions", which is a different and untrue claim.
+        session_ids = source_sessions.get(source)
+        if session_ids:
+            app_data["sessions"] = len(session_ids)
 
     # The global model rows contain the same per-source counts. Copy those
     # completed rows instead of allocating and updating a second set per event.
@@ -605,6 +644,7 @@ def parse_entries_json(data: Dict[str, Any], *, granularity: Optional[str] = Non
         "total_cost": sum(x["cost"] for x in all_models),
         "total_tokens": sum(x["tokens"] for x in all_models),
         "total_messages": sum(x["messages"] for x in all_models),
+        "total_sessions": sum(len(ids) for ids in source_sessions.values()),
         "cache_hit_rate": cache_hit_rate(tools_in, tools_cache),
         "apps": apps,
         "all_models": all_models,
@@ -1001,6 +1041,11 @@ def compute_usage(period: str, date_from: Optional[str] = None, date_to: Optiona
             "tokens_cache": data.get("tokens_cache", 0),
             "tokens_reasoning": data.get("tokens_reasoning", 0),
             "cache_hit_rate": cache_hit_rate(data.get("tokens_in", 0), data.get("tokens_cache", 0)),
+            "messages": int(data.get("messages", 0) or 0),
+            # null, not 0: a tool whose parser reports no session identity has
+            # an unmeasured session count, and the UI distinguishes that from
+            # a measured zero.
+            "sessions": int(data["sessions"]) if data.get("sessions") is not None else None,
         }
         for name, data in coding_apps.items()
     }
@@ -1016,6 +1061,8 @@ def compute_usage(period: str, date_from: Optional[str] = None, date_to: Optiona
         "tokens_cache": ocl_cache,
         "tokens_reasoning": ocl_reasoning,
         "cache_hit_rate": cache_hit_rate(ocl_in, ocl_cache),
+        "messages": int(openclaw_data.get("total_messages", 0) or 0),
+        "sessions": openclaw_data.get("total_sessions"),
     }
 
     openclaw_models = sorted(
@@ -1057,6 +1104,11 @@ def compute_usage(period: str, date_from: Optional[str] = None, date_to: Optiona
     for row in combined_models:
         row["cache_hit_rate"] = cache_hit_rate(row["tokens_in"], row["tokens_cache"])
     total_messages = openclaw_data["total_messages"] + sum(v.get("messages", 0) for v in coding_apps.values())
+    # Only the tools that measured sessions contribute; a tool reporting none is
+    # unknown, not zero, so it must not be counted as a zero-session tool.
+    total_sessions = sum(
+        int(row["sessions"]) for row in by_tool.values() if row.get("sessions") is not None
+    )
 
     # Header "Average Cache Hit Rate": token-weighted across every tool + openclaw.
     global_in = sum(r["tokens_in"] for r in combined_models)
@@ -1078,6 +1130,7 @@ def compute_usage(period: str, date_from: Optional[str] = None, date_to: Optiona
         "total_tokens": total_tokens,
         "total_cost": _round_usage_cost(total_cost),
         "total_messages": total_messages,
+        "total_sessions": total_sessions,
         "cache_hit_rate": cache_hit_rate(global_in, global_cache),
         "by_tool": by_tool,
         "apps": coding_apps,

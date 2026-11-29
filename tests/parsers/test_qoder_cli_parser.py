@@ -603,10 +603,10 @@ def test_cli_parser_identity(monkeypatch, tmp_path):
     from token_dashboard.usage_store import USAGE_ENTRY_FORMAT_VERSION
 
     parser = _parser(monkeypatch, tmp_path, [])
-    assert parser.persistent_parser_version == 2
+    assert parser.persistent_parser_version == 3
     sig = parser.persistent_parser_signature()
     assert sig["object"].endswith("QoderCliParser")
-    assert sig["version"] == 2
+    assert sig["version"] == 3
     assert sig["entry_format"] == USAGE_ENTRY_FORMAT_VERSION
     # the IDE parser stays None: source_native_db, live only
     assert QoderIdeParser.persistent_parser_version is None
@@ -621,7 +621,7 @@ def test_tracker_registers_qoder_sources():
     tracker = CodingToolsUsageTracker()
     assert isinstance(tracker.parsers["qoder"], QoderIdeParser)
     assert isinstance(tracker.parsers["qoder_cli"], QoderCliParser)
-    assert tracker.parsers["qoder_cli"].persistent_parser_version == 2
+    assert tracker.parsers["qoder_cli"].persistent_parser_version == 3
     assert tracker.parsers["qoder"].persistent_parser_version is None
 
 

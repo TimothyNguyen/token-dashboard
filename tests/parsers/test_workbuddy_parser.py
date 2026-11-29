@@ -164,10 +164,10 @@ def test_workbuddy_declares_persistent_parser_identity(monkeypatch, tmp_path):
     _isolate_home(monkeypatch, tmp_path)
     parser = WorkBuddyParser(PricingDatabase())
 
-    assert parser.persistent_parser_version == 2
+    assert parser.persistent_parser_version == 3
     signature = parser.persistent_parser_signature()
     assert signature["object"].endswith("WorkBuddyParser")
-    assert signature["version"] == 2
+    assert signature["version"] == 3
     assert signature["entry_format"] >= 1
 
 

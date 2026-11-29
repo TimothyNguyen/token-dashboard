@@ -498,6 +498,11 @@ def _parse_corpus(files: list[str], signature: tuple) -> SessionCorpus:
             file_meta["session_id"] = (
                 f"{file_meta['agent']}/{stem}" if file_meta["agent"] else stem
             )
+    # Session identity is only final once every file's meta is known (the
+    # header may follow nothing, and the fallback id is assigned above), so it
+    # is attached here rather than while the rows are collected.
+    for row in out:
+        row["_session_id"] = str((meta.get(row["file"]) or {}).get("session_id") or "")
 
     return SessionCorpus(
         rows=out,
@@ -608,6 +613,7 @@ def _normalized_entry(entry: Dict[str, Any], pricing_db: PricingDatabase) -> Dic
         "messageCount": 1,
         "modelId": model_id,
         "entry_id": entry.get("entry_id", ""),
+        "_session_id": entry.get("_session_id", ""),
         # TokenDashboard pricing wins; OpenClaw's own recorded cost is the fallback
         # when the model resolves to nothing. Stored so a rate edit reprices
         # the row instead of reparsing every session file.
@@ -663,9 +669,11 @@ def _collect_normalized_entries(
 #       partial signature was then recorded as current.
 #   2 - completeness rule: an incomplete corpus is never written to the store
 #       (and never cached); anything stored under 1 is reparsed.
+#   3 - rows carry the session identity they were parsed from, so per-tool
+#       sessions can be counted; rows stored under 2 have no session column.
 # Archive decoding needs no bump: .zst files already enter the signature and
 # could not be published under 2. Previously verified plain corpora stay valid.
-OPENCLAW_PARSER_VERSION = 2
+OPENCLAW_PARSER_VERSION = 3
 
 
 def _openclaw_parser_signature() -> dict:
@@ -735,6 +743,9 @@ def _openclaw_usage_from_store(
     until_date: Optional[datetime],
 ) -> Dict[str, Any]:
     where, args = store._where(sources=["openclaw"], since=since_date, until=until_date)  # type: ignore[attr-defined]
+    # The monthly branch below replaces both with the monthly grouping's own
+    # statement; the session count is a separate statement over the same window.
+    session_where, session_args = where, list(args)
     query = """
         SELECT
             model,
@@ -769,9 +780,10 @@ def _openclaw_usage_from_store(
             store.contribution_day_rows(
                 conn, sources=["openclaw"], since=since_date, until=until_date
             ),
+            store._source_session_counts(session_where, session_args, conn),  # type: ignore[attr-defined]
         )
 
-    rows, contribution_rows = store._read_priced(_read)  # type: ignore[attr-defined]
+    rows, contribution_rows, session_counts = store._read_priced(_read)  # type: ignore[attr-defined]
 
     buckets: dict[str, dict] = {}
     models: Dict[str, Any] = {}
@@ -825,6 +837,7 @@ def _openclaw_usage_from_store(
         "total_tokens": int(total_tokens),
         "total_cost": float(total_cost),
         "total_messages": int(total_messages),
+        "total_sessions": int(sum(session_counts.values())),
         "total_tokens_in": int(total_tokens_in),
         "total_tokens_cache": int(total_tokens_cache),
         "cache_hit_rate": _cache_hit_rate(total_tokens_in, total_tokens_cache),
@@ -880,6 +893,7 @@ def get_session_usage(
     buckets: dict[str, dict] = {}
     granularity = bucket_granularity(since_date, until_date)
     total_messages = 0
+    session_ids: set[str] = set()
     canonical_models = {}
 
     session_dirs = sessions_dir if isinstance(sessions_dir, list) else [sessions_dir]
@@ -921,6 +935,9 @@ def get_session_usage(
         msg_date = msg_dt.astimezone().strftime("%Y-%m-%d")
 
         total_messages += 1
+        session_id = e.get("_session_id")
+        if session_id:
+            session_ids.add(str(session_id))
         if granularity:
             canonical = canonical_models.get(model)
             if canonical is None:
@@ -1022,6 +1039,7 @@ def get_session_usage(
         "total_tokens": int(total_tokens),
         "total_cost": float(total_cost),
         "total_messages": int(total_messages),
+        "total_sessions": len(session_ids),
         "total_tokens_in": int(total_tokens_in),
         "total_tokens_cache": int(total_tokens_cache),
         "cache_hit_rate": _cache_hit_rate(total_tokens_in, total_tokens_cache),

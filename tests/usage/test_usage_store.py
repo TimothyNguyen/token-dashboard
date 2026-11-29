@@ -1158,7 +1158,7 @@ def test_coding_tool_parsers_declare_sync_capabilities():
     assert isinstance(tracker.parsers["muse"], MuseParser)
     assert tracker.parsers["muse"].sync_capability.append_jsonl is False
     assert tracker.parsers["muse"].sync_capability.cross_file_stable_keys is True
-    assert tracker.parsers["muse"].persistent_parser_version == 2
+    assert tracker.parsers["muse"].persistent_parser_version == 3
     assert coding_tools_module.MUSE_CACHE_POLICIES == {"meta": (True, False)}
     assert coding_tools_module.MUSE_ESTIMATE_MARKER_KEY is None
 
@@ -1169,7 +1169,7 @@ def test_coding_tool_parsers_declare_sync_capabilities():
     assert isinstance(tracker.parsers["minimax"], MiniMaxCodeParser)
     assert tracker.parsers["minimax"].sync_capability.append_jsonl is True
     assert tracker.parsers["minimax"].sync_capability.cross_file_stable_keys is True
-    assert tracker.parsers["minimax"].persistent_parser_version == 1
+    assert tracker.parsers["minimax"].persistent_parser_version == 2
 
     # Reasonix stats rows are content-keyed, so a copy of a day file repeats its
     # keys in a second file. The earliest-path owner rule is what keeps those rows

@@ -213,6 +213,18 @@ def _dense_sparkline(range_info: Mapping[str, Any], models: list[dict], agent_ms
     return {"granularity": granularity, "buckets": rows, **metadata}
 
 
+def _dense_session_count(messages: int) -> int:
+    """A deterministic, plausible session count for a message total.
+
+    Fixture data has no session logs behind it, so the count is derived rather
+    than invented per call: about one session per dozen turns, never zero for a
+    tool that produced messages.
+    """
+    if messages <= 0:
+        return 0
+    return max(1, messages // 12)
+
+
 def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
     """Return a crowded but internally consistent Overview payload."""
     days = _days_in_range(range_info)
@@ -221,6 +233,7 @@ def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
         seed, f"usage:{range_info.get('period_resolved', 'custom')}:{days}"
     )
     apps: dict[str, dict[str, Any]] = {}
+    tool_sessions: dict[str, int] = {}
     coding_models: list[dict[str, Any]] = []
 
     for tool_index, (tool, _label, model_names) in enumerate(TOOL_SPECS):
@@ -247,6 +260,7 @@ def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
         tokens_in = sum(row["tokens_in"] for row in models)
         tokens_out = sum(row["tokens_out"] for row in models)
         tokens_cache = sum(row["tokens_cache"] for row in models)
+        app_messages = sum(row["messages"] for row in models)
         app_row = {
             "tokens": tokens,
             "tokens_in": tokens_in,
@@ -254,11 +268,14 @@ def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
             "tokens_cache": tokens_cache,
             "tokens_reasoning": sum(row.get("tokens_reasoning", 0) for row in models),
             "cost": round(sum(row["cost"] for row in models), 6),
-            "messages": sum(row["messages"] for row in models),
+            "messages": app_messages,
             "models": models,
             "cache_hit_rate": cache_hit_rate(tokens_in, tokens_cache),
         }
         apps[tool] = app_row
+        # Sessions stay beside the tool totals, not in the app row: the real
+        # producer omits the key from an app row whose source measured none.
+        tool_sessions[tool] = _dense_session_count(app_messages)
         coding_models.extend({"source": tool, **row} for row in models)
 
     # API.md documents coding_models as token-ranked, and the real producer gets
@@ -319,18 +336,23 @@ def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
             "tokens_cache": row["tokens_cache"],
             "cost": row["cost"],
             "cache_hit_rate": row["cache_hit_rate"],
+            "messages": row["messages"],
+            "sessions": tool_sessions[tool],
         }
         for tool, row in apps.items()
     }
     openclaw_total = sum(row["tokens"] for row in openclaw_models)
     openclaw_input = sum(row["tokens_in"] for row in openclaw_models)
     openclaw_cache = sum(row["tokens_cache"] for row in openclaw_models)
+    openclaw_messages = sum(row["messages"] for row in openclaw_models)
     by_tool["openclaw"] = {
         "tokens": openclaw_total,
         "tokens_in": openclaw_input,
         "tokens_cache": openclaw_cache,
         "cost": round(sum(row["cost"] for row in openclaw_models), 6),
         "cache_hit_rate": cache_hit_rate(openclaw_input, openclaw_cache),
+        "messages": openclaw_messages,
+        "sessions": _dense_session_count(openclaw_messages),
     }
 
     total_tokens = sum(row["tokens"] for row in by_tool.values())
@@ -338,6 +360,7 @@ def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
     total_messages = sum(row["messages"] for row in apps.values()) + sum(
         row["messages"] for row in openclaw_models
     )
+    total_sessions = sum(int(row.get("sessions") or 0) for row in by_tool.values())
     previous_factor = usage_rng.uniform(0.86, 1.06)
     return {
         "period": range_info.get("period_resolved", "custom"),
@@ -347,6 +370,7 @@ def dense_usage(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
         "sparkline": _dense_sparkline(range_info, combined_models),
         "total_cost": total_cost,
         "total_messages": total_messages,
+        "total_sessions": total_sessions,
         "tokens_in": sum(row["tokens_in"] for row in by_tool.values()),
         "tokens_cache": sum(row["tokens_cache"] for row in by_tool.values()),
         "cache_hit_rate": cache_hit_rate(
@@ -391,6 +415,9 @@ def dense_tools(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, Any]:
         "total_cost": round(sum(row["cost"] for row in all_models), 6),
         "total_tokens": sum(row["tokens"] for row in all_models),
         "total_messages": sum(row["messages"] for row in all_models),
+        "total_sessions": sum(
+            int(row.get("sessions") or 0) for row in usage["by_tool"].values()
+        ),
         "cache_hit_rate": cache_hit_rate(
             sum(row["tokens_in"] for row in all_models),
             sum(row["tokens_cache"] for row in all_models),
@@ -418,6 +445,7 @@ def dense_openclaw(range_info: Mapping[str, Any], seed: int = 0) -> dict[str, An
         "total_tokens": sum(row["tokens"] for row in rows),
         "total_cost": round(sum(row["cost"] for row in rows), 6),
         "total_messages": sum(row["messages"] for row in rows),
+        "total_sessions": _dense_session_count(sum(row["messages"] for row in rows)),
         "total_tokens_in": total_in,
         "total_tokens_cache": total_cache,
         "cache_hit_rate": cache_hit_rate(total_in, total_cache),

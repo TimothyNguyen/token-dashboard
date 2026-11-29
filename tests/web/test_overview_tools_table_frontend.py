@@ -389,3 +389,34 @@ def test_an_obsolete_server_reply_cannot_commit_or_report_an_error(
     assert out["projects"] == []
     assert out["messages"] is None
     assert out["figures"][-1] == "\u2014"
+
+
+def test_the_usage_payloads_own_counts_win_over_the_borrowed_columns(tmp_path: Path) -> None:
+    """/api/usage now carries the per-tool session and message counts, so the
+    table must print them rather than the activity/facet figures it used to
+    borrow. An unmeasured count (null) still falls back, and a tool nobody
+    measured in either place still prints a dash rather than a zero.
+    """
+    body = TABLE_DOM_FIXTURE + """
+lastByTool = {
+  codex: { tokens: 1000, cache_hit_rate: 0.5, cost: 10, sessions: 7, messages: 70 },
+  openclaw: { tokens: 2000, cache_hit_rate: 0.25, cost: 5, sessions: null, messages: null },
+};
+overviewActiveTimeState.data = {
+  by_tool: { codex: { session_count: 4, active_ms_sum: 7200000 } },
+};
+overviewFacetsState.toolMessages = { codex: 40 };
+
+const rowFigures = () => ids.toolsTable.children[0].children.map((tr) =>
+  (tr.html.match(/<td[^>]*>([^<]*)<\\/td>/g) || []).map((td) => td.replace(/.*>([^<]*)<.*/, '$1')));
+
+updateToolsTable(lastByTool);
+process.stdout.write(JSON.stringify({ rows: rowFigures() }));
+"""
+
+    out = _run_node(tmp_path, "tools-table-counts.js", _table_body(_source()) + body)
+
+    assert out["rows"] == [
+        ["t2000", "25.0%", "\u2014", "\u2014", "$5", "\u2014"],
+        ["t1000", "50.0%", "n7", "d7200000", "$10", "n70"],
+    ], out["rows"]
