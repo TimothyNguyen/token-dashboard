@@ -88,6 +88,9 @@ def test_cost_chart_picks_its_own_top_five_by_cost(tmp_path):
         "const document = { getElementById: () => ({ getContext: () => ({}) }) };\n"
         "const t = (key) => key;\n"
         "const getChartPalette = () => ['#000000'];\n"
+        # The bar chart reads its axis/grid ink from the shared helper; stub it the
+        # way the session-chart tests do so this test stays about the ranking.
+        "const sessionChartInk = () => ({ tick: '#555', legend: '#111', grid: '#ddd' });\n"
         "const formatCurrency = (value) => String(value);\n"
         + create_chart
         + function

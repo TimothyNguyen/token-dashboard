@@ -98,10 +98,13 @@ your real data.
 
 ## Chinese, Japanese and Korean text
 
-Fira Sans and Fira Code carry no Han glyph, so both font stacks end in the CJK face each
-operating system already ships: PingFang SC on macOS, Microsoft YaHei on Windows, Noto
-Sans SC on Linux. A machine with no CJK font of its own, or one that cannot reach
-`fonts.googleapis.com`, has neither, and Chinese then falls to whatever the browser
+The dashboard requests no webfont. Both stacks in `index.html` (`--font-sans`,
+`--font-mono`) are built from faces the platform already ships: the system UI face for
+Latin, then, in the tail, the CJK face of each operating system -- PingFang SC on macOS,
+Microsoft YaHei on Windows, Noto Sans SC on Linux, with a Japanese or Korean face ahead of
+the Chinese one when the interface language asks for it. No Latin face in either stack
+carries a Han glyph, so that tail is what Chinese text renders in. A machine with no CJK
+font of its own has nothing for it, and Chinese then falls to whatever the browser
 substitutes, usually a serif face nothing else on the page uses. For those:
 
 ```bash
@@ -109,9 +112,10 @@ scripts/vendor_cjk_fonts.sh
 ```
 
 It fetches Noto Sans SC into `static/vendor/fonts/`, which is gitignored, and the
-dashboard serves it from the next restart. Downloads are staged with their license;
-a failed download preserves the installed copy. `TOKEN_DASHBOARD_CJK_WEIGHTS` selects the
-weights (default `400;500;700`). Keep the same weights when repairing an installed
+dashboard serves it from the next restart -- the only way a font file reaches the page,
+since nothing is fetched from a font CDN at runtime. Downloads are staged with their
+license; a failed download preserves the installed copy. `TOKEN_DASHBOARD_CJK_WEIGHTS`
+selects the weights (default `400;500;700`). Keep the same weights when repairing an installed
 upstream version, because its stylesheet URL is cached as immutable. This script
 affects a source-tree run; it does not modify an installed pipx service.
 The optional font directory is also excluded from wheels and source archives.

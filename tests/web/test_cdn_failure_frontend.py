@@ -1,7 +1,7 @@
 """Behaviour of library-load failure handling in the dashboard.
 
 The page loads Tailwind, Chart.js, Three.js and Flatpickr from local vendor
-assets, while Google Fonts stays remote. A missing or unreadable asset is a
+assets, and requests no webfont at all. A missing or unreadable asset is a
 possible operating condition rather than a theoretical one. These tests pin
 the behaviour that makes that condition survivable, because every one of them was a bug:
 
@@ -259,6 +259,9 @@ def test_quota_charts_survive_a_missing_chart_library(tmp_path: Path) -> None:
         "const quotaConsumptionCharts = new Map();\n"
         "let quotaUtilizationChart = null, quotaConsumptionChart = null;\n"
         "function getChartPalette() { return ['#000', '#111']; }\n"
+        # Axis/grid ink comes from the shared helper the page ships; stubbed the
+        # way the session-chart tests stub it so only the render path is under test.
+        "function sessionChartInk() { return { tick: '#555', legend: '#111', grid: '#ddd' }; }\n"
         "function t(key) { return key; }\n"
         "function formatQuotaAxisLabel(value) { return String(value); }\n"
         "function currentQuotaRange() { return '7d'; }\n"
@@ -592,7 +595,6 @@ def test_every_locale_carries_the_cdn_keys() -> None:
         "cdnTailwindFailed",
         "cdnChartFailed",
         "cdnFlatpickrFailed",
-        "cdnFontsFailed",
     ):
         assert source.count(f"{key}:") == 6, f"{key} must exist in all six locales"
 

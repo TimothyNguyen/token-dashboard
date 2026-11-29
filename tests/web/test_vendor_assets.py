@@ -37,7 +37,7 @@ def test_dashboard_loads_packaged_vendor_assets_in_order():
     config = source.index("if (window.tailwind) tailwind.config")
     assert tailwind < config < source.index(VENDOR_PATHS[1])
     assert 'onload="window.__tokenDashboardFlatpickrCssLoaded = true"' in source
-    assert "https://fonts.googleapis.com" in source
+    assert "https://fonts.googleapis.com" not in source, "no webfont is requested"
 
 
 def test_service_worker_precaches_every_vendor_asset():

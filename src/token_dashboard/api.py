@@ -755,7 +755,7 @@ async def _lifespan(app: "FastAPI"):
 # the write token from /api/csrf-token like the dashboard does. /openapi.json stays: it
 # is plain JSON with no third-party code, and API.md is the human-readable reference.
 app = FastAPI(
-    title="TokenDashboard",
+    title="Token Dashboard",
     description="Local token & cost dashboard for AI coding tools",
     version=__version__,
     lifespan=_lifespan,
@@ -916,7 +916,7 @@ def mutation_denied_reason(
         return None
     bind = bind if bind is not None else _effective_bind()
     if not _is_loopback(bind):
-        return "TokenDashboard is not bound to loopback; write endpoints are disabled. Bind 127.0.0.1 to make changes."
+        return "Token Dashboard is not bound to loopback; write endpoints are disabled. Bind 127.0.0.1 to make changes."
     port = port if port is not None else _effective_port()
     allow = _host_allowlist(port)
     host = (headers.get("host") or "").strip().lower()
@@ -933,7 +933,7 @@ def mutation_denied_reason(
     except TypeError:
         ok = False
     if not ok:
-        return "Missing or invalid TokenDashboard write token."
+        return "Missing or invalid Token Dashboard write token."
     return None
 
 

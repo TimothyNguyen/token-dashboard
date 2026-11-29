@@ -1629,6 +1629,7 @@ html[data-ui-theme="obsidian"] {
   --color-border: #DBE3E1;
   --color-label: rgba(74, 90, 87, 0.88);
   --color-surface-glass: rgba(255, 255, 255, 0.94);
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --datepickr-radius: 10px;
@@ -1837,6 +1838,7 @@ html[data-ui-theme="graphite"] {
   --color-border: #E2E8F0;
   --color-label: rgba(71, 85, 105, 0.85);
   --color-surface-glass: rgba(255, 255, 255, 0.97);
+  --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --shadow-sm: 0 1px 2px rgba(15,23,42,0.05);
@@ -2249,6 +2251,7 @@ html[data-ui-theme="amber"] {
   --color-border: #E3DAC9;
   --color-label: rgba(110, 93, 79, 0.90);
   --color-surface-glass: rgba(255, 255, 255, 0.95);
+  --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --datepickr-radius: 6px;
@@ -2469,6 +2472,7 @@ html[data-ui-theme="navy"] {
   --color-border: #C9D8E6;
   --color-label: rgba(59, 85, 128, 0.86);
   --color-surface-glass: rgba(255, 255, 255, 0.95);
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --datepickr-radius: 10px;
@@ -2678,6 +2682,7 @@ html[data-ui-theme="soft"] {
   --color-border: #E2E2E8;
   --color-label: rgba(98, 98, 112, 0.92);
   --color-surface-glass: rgba(255, 255, 255, 0.92);
+  --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --shadow-sm: 0 1px 2px rgba(30,27,75,0.04);
@@ -2888,6 +2893,7 @@ html[data-ui-theme="flat"] {
   --color-border: #EAEAEA;
   --color-label: rgba(102, 102, 102, 0.92);
   --color-surface-glass: #FFFFFF;
+  --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
   --shadow-sm: 0 0 #0000;
@@ -3159,5 +3165,5 @@ html[data-ui-theme]:not([data-ui-theme="brutalist"]) body {
    layout metrics untouched. Tabs, inputs, selects and other controls keep
    their borders — those convey affordance, not separation. */
 html:not([data-ui-theme="brutalist"]):not([data-ui-theme="arcade"]):not([data-ui-theme="terminal"]) .surface.surface {
-  border-color: transparent;
+  border-color: var(--surface-border, transparent);
 }

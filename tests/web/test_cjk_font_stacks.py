@@ -1,10 +1,11 @@
 """Han glyphs need a family of their own wherever the dashboard names a font.
 
-Fira Sans and Fira Code carry no CJK glyph, so a stack that stops at `monospace`
-leaves Chinese to whatever the browser substitutes. On a Linux box with no CJK
-font installed that is a Ming serif, at a weight the face does not have, under
-`font-extrabold` -- which is how a section title stops looking like the rest of
-the page. These tests keep:
+The dashboard ships no webfont: both stacks are built from the faces each
+platform already has, and none of those Latin faces carries a Han glyph, so a
+stack that stops at `monospace` leaves Chinese to whatever the browser
+substitutes. On a Linux box with no CJK font installed that is a Ming serif, at a
+weight the face does not have, under `font-extrabold` -- which is how a section
+title stops looking like the rest of the page. These tests keep:
 
 - one definition of each stack, reachable through `--font-sans` / `--font-mono`;
 - a CJK family in the tail of both, covering each supported platform's own face;
@@ -89,16 +90,20 @@ def _families(stack: str) -> list[str]:
     return [part.strip().strip("\"'").lower() for part in stack.split(",") if part.strip()]
 
 
-def test_no_stack_names_fira_directly():
-    """Every rule goes through a custom property, so there is one list to fix."""
+def test_no_stack_names_a_family_directly():
+    """Every rule goes through a custom property, so there is one list to fix.
+
+    `font:` shorthand counts: `.tool-brand-fallback` named a family there, which
+    a `font-family:`-only guard walked straight past.
+    """
     for path in (INDEX_HTML, THEMES_CSS):
         source = path.read_text(encoding="utf-8")
         hardcoded = [
             line.strip()
             for line in source.splitlines()
-            if re.search(r"font-family:\s*[\"']Fira", line)
+            if re.search(r"font(-family)?:\s*[^;{}]*(Fira|Geist|JetBrains)", line)
         ]
-        assert not hardcoded, f"{path.name} still hardcodes a Fira stack: {hardcoded}"
+        assert not hardcoded, f"{path.name} still hardcodes a stack: {hardcoded}"
     assert "font-family: var(--font-mono)" in _source()
     assert "font-family: var(--font-sans)" in _source()
 
@@ -151,7 +156,7 @@ def test_the_language_overrides_are_outside_the_root_block():
 def test_mono_stack_still_ends_in_a_generic_family():
     """The CJK names were inserted ahead of the generic, not in place of it."""
     assert _families(_token("--font-mono"))[-1] == "monospace"
-    assert _families(_token("--font-sans"))[0] == "fira sans"
+    assert _families(_token("--font-sans"))[0] == "ui-sans-serif"
 
 
 def test_simplified_chinese_is_the_default_for_han():
@@ -229,39 +234,39 @@ def test_cjk_locales_drop_the_uppercase_tracking():
     assert "letter-spacing: normal" in tracking_rule
 
 
-def test_font_request_names_only_families_the_css_uses():
-    link = re.search(r'href="(https://fonts\.googleapis\.com/css2[^"]+)"', _source())
-    assert link, "no Google Fonts request found"
-    requested = {
-        match.replace("+", " ").split(":")[0]
-        for match in re.findall(r"family=([^&]+)", link.group(1))
-    }
-    assert requested == {"Fira Code", "Fira Sans", "Noto Sans SC"}, requested
-    named = set(_families(_token("--font-sans"))) | set(_families(_token("--font-mono")))
-    for family in requested:
-        assert family.lower() in named, f"{family} is fetched but named by no stack"
+def test_no_webfont_is_requested_from_a_cdn():
+    """Nothing on the page may fetch a font at runtime.
+
+    The stacks name faces the platform ships (and an optional vendored CJK face),
+    so a `<link>` to a font CDN would only add a network dependency and a probe
+    that can false-positive at DOMContentLoaded.
+    """
+    source = _source()
+    assert "fonts.googleapis.com" not in source
+    assert "fonts.gstatic.com" not in source
+    assert "preconnect" not in source
+    # The vendored face is still the one path a font file can take into the page.
+    assert "__TOKEN_DASHBOARD_CJK_FONTS__" in source
 
 
-def test_tailwind_utilities_keep_their_order_and_gain_only_the_cjk_tail():
-    """Tailwind's preflight sets `body`, and its sheet is injected after the
-    dashboard's own, so these lists are what most of the page actually renders.
-
-    The families stay in Tailwind's order on purpose: replacing them would move
-    every Latin label from the system UI face to Fira, which is a design decision
-    rather than a CJK fix. Only the CJK tail is added.
+def test_tailwind_utilities_resolve_to_the_one_stack_each():
+    """Tailwind's preflight sets `body` and its sheet is injected after the
+    dashboard's own, so a second, hand-written list here would disagree with the
+    custom properties on most of the page. Both utilities name the token instead,
+    which also keeps `.font-mono` and `.mono` on the same stack.
     """
     config = re.search(r"if \(window\.tailwind\) tailwind\.config = (\{.*?\})</script>", _source(), re.S)
     assert config, "tailwind.config not found"
     block = config.group(1)
-    sans = re.search(r"sans: \[([^\]]+)\]", block).group(1)
-    mono = re.search(r"mono: \[([^\]]+)\]", block).group(1)
+    sans = _families(re.search(r"sans: \[([^\]]+)\]", block).group(1))
+    mono = _families(re.search(r"mono: \[([^\]]+)\]", block).group(1))
+    assert sans == ["var(--font-sans)"], sans
+    assert mono == ["var(--font-mono)"], mono
     cjk = _families(_token("--font-cjk"))
-    for stack, first, generic in ((sans, "ui-sans-serif", "sans-serif"), (mono, "ui-monospace", "monospace")):
-        families = _families(stack)
-        assert families[0] == first, stack
-        assert "var(--font-cjk)" in families, f"{first} stack has no CJK tail"
-        expanded = _families(stack.replace("var(--font-cjk)", ", ".join(cjk)))
-        assert generic in expanded, stack
+    for token, generic in (("--font-sans", "sans-serif"), ("--font-mono", "monospace")):
+        assert "var(--font-cjk)" in _families(_declaration(token)), f"{token} has no CJK tail"
+        expanded = _families(_token(token))
+        assert generic in expanded, token
         assert expanded.index(cjk[0]) < expanded.index(generic), "the generic would win first"
 
 

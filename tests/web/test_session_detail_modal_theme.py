@@ -886,7 +886,7 @@ def test_share_bars_use_the_series_colours_of_their_mode(source: str, modal_regi
 # the values the real utilities set.
 TAILWIND_AFTER = (
     ".text-xs{font-size:.75rem;line-height:1rem}"
-    ".font-mono{font-family:ui-monospace,SFMono-Regular,monospace}"
+    ".font-mono{font-family:var(--font-mono)}"
     ".font-bold{font-weight:700}.font-extrabold{font-weight:800}"
     ".tracking-wider{letter-spacing:.05em}.uppercase{text-transform:uppercase}"
 )
@@ -933,22 +933,22 @@ def _probe(page, selector: str) -> dict:
 def test_script_written_labels_take_the_cjk_rules(followup_pages, lang: str) -> None:
     page = followup_pages[(lang, "light")]
     title = _probe(page, "#graphExpandTitle")
-    assert title["family"].startswith('"Fira Sans"'), title["family"]
-    assert title["weight"] == "700", "an 800 heading is past the heaviest CJK weight"
+    assert title["family"].startswith("ui-sans-serif"), title["family"]
+    assert title["weight"] == "700", "a heavier heading is past what a CJK face ships"
     role = _probe(page, ".session-chat-role")
     assert role["spacing"] == "normal", "tracking splits Han characters apart"
-    assert role["family"].startswith('"Fira Sans"'), role["family"]
+    assert role["family"].startswith("ui-sans-serif"), role["family"]
     chip = _probe(page, ".session-chat-meta-chip")
     assert chip["weight"] == "400", "a regular chip must not turn bold"
     count = _probe(page, "#sessionChatMsgCount")
-    assert count["family"].startswith('"Fira Sans"'), count["family"]
+    assert count["family"].startswith("ui-sans-serif"), count["family"]
 
 
 def test_latin_labels_keep_their_mono_face_and_tracking(followup_pages) -> None:
     page = followup_pages[("en", "light")]
     title = _probe(page, "#graphExpandTitle")
-    assert title["family"].startswith('"Fira Code"'), title["family"]
-    assert title["weight"] == "800"
+    assert title["family"].startswith('"Geist Mono Variable"'), title["family"]
+    assert title["weight"] == "600", "the heading scale caps a modal title at 600"
     role = _probe(page, ".session-chat-role")
     assert role["spacing"] != "normal", "English keeps the badge's tracking"
 

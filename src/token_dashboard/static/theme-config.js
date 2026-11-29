@@ -92,11 +92,11 @@
     chartPaletteMap: {
       elevated: {
         light: ["#1E40AF", "#3B82F6", "#0F766E", "#F59E0B", "#64748B", "#94A3B8"],
-        dark: ["#60A5FA", "#93C5FD", "#34D399", "#FBBF24", "#CBD5E1", "#94A3B8"],
+        dark: ["#6366F1", "#8B5CF6", "#10B981", "#06B6D4", "#F59E0B", "#94A3B8"],
       },
       classic: {
         light: ["#1E40AF", "#3B82F6", "#0F766E", "#F59E0B", "#64748B", "#94A3B8"],
-        dark: ["#60A5FA", "#93C5FD", "#34D399", "#FBBF24", "#CBD5E1", "#94A3B8"],
+        dark: ["#6366F1", "#8B5CF6", "#10B981", "#06B6D4", "#F59E0B", "#94A3B8"],
       },
       paper: {
         light: ["#3F4B5C", "#8A6F4D", "#C27C2C", "#2F7D57", "#B36A3A", "#7C6B5A"],
@@ -160,8 +160,8 @@
       },
     },
     themeMetaColors: {
-      elevated: { light: "#1E40AF", dark: "#0F172A" },
-      classic: { light: "#1E40AF", dark: "#0F172A" },
+      elevated: { light: "#1E40AF", dark: "#080C14" },
+      classic: { light: "#1E40AF", dark: "#080C14" },
       paper: { light: "#F2EBDD", dark: "#18140F" },
       liquid: { light: "#EAF4FF", dark: "#0C1629" },
       vibrant: { light: "#EEF4FF", dark: "#0F172A" },

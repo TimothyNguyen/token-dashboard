@@ -215,7 +215,7 @@ def test_api_endpoints_and_dashboard_smoke(synthetic_api_data):
     assert activity["recorded_chats"]["value"] == 3
 
     manifest = (api.STATIC_DIR / "manifest.webmanifest").read_text(encoding="utf-8")
-    assert "TokenDashboard" in manifest
+    assert "Token Dashboard" in manifest
 
     sw = api._render_service_worker("")
     assert "service worker" in sw.lower()
@@ -224,7 +224,7 @@ def test_api_endpoints_and_dashboard_smoke(synthetic_api_data):
     assert 'const CACHE_NAME = "token-dashboard-' in sw
 
     html = api._render_dashboard_html("")
-    assert "TokenDashboard" in html
+    assert "Token Dashboard" in html
     assert "__TOKEN_DASHBOARD_BASE_PATH__" not in html
 
     icon_path = api.STATIC_DIR / "icons" / "icon-192.png"

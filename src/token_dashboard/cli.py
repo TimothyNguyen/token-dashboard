@@ -72,7 +72,7 @@ def _positive_int_env(name: str, default: int) -> int:
 
 
 def build_parser(prog: str) -> argparse.ArgumentParser:
-    parser = TokenDashboardArgumentParser(prog=prog, description="TokenDashboard")
+    parser = TokenDashboardArgumentParser(prog=prog, description="Token Dashboard")
     # One flat parser carries the flags of every verb, so argparse's own usage line
     # would enumerate all of them (it did: six wrapped lines before the first help
     # text). The verbs are the contract; the flags follow below, grouped per verb.
@@ -81,7 +81,7 @@ def build_parser(prog: str) -> argparse.ArgumentParser:
         "--version",
         action="version",
         version=f"token-dashboard {__version__}",
-        help="Print the TokenDashboard version and exit",
+        help="Print the Token Dashboard version and exit",
     )
     parser.add_argument(
         "command",
@@ -310,7 +310,7 @@ def serve(
         fixture_seed = random.SystemRandom().randrange(1, 2**32)
     app.state.dev_fixture = dev_fixture or ""
     app.state.dev_fixture_seed = fixture_seed
-    print(f"🚀 Starting TokenDashboard on {url}")
+    print(f"🚀 Starting Token Dashboard on {url}")
     if dev_fixture:
         print(
             f"🧪 Development fixture: {dev_fixture} · seed {fixture_seed} "
@@ -319,7 +319,7 @@ def serve(
     if os.environ.get("TOKEN_DASHBOARD_NO_RETENTION_NOTICE", "").strip().lower() not in {"1", "true", "yes"}:
         print(
             "ℹ️  Note: Claude Code & Gemini CLI auto-delete sessions older than ~30 days, "
-            "which can silently shrink TokenDashboard's history.\n"
+            "which can silently shrink Token Dashboard's history.\n"
             "   Keep full history → https://github.com/TimothyNguyen/token-dashboard#history-retention\n"
             "   Silence this notice with TOKEN_DASHBOARD_NO_RETENTION_NOTICE=1"
         )

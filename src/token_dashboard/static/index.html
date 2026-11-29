@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1E40AF" />
-  <title>TokenDashboard</title>
+  <title>Token Dashboard</title>
 
   <script>
     window.TOKEN_DASHBOARD_BASE_PATH = (() => {
@@ -30,17 +30,14 @@
     document.write(`<link rel="icon" href="${window.tokenDashboardPath('/static/icons/icon-192.png')}" sizes="192x192" />`);
   </script>
 
-  <!-- Fonts (Design System: Fira Code / Fira Sans, plus Noto Sans SC so Han
-       glyphs have a face to land on). Inter and Plus Jakarta Sans were still
-       being fetched here although no rule ever named them. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- No webfont is requested: both stacks are built from faces the platform
+       already ships, plus the optional vendored CJK face the head script above
+       links when scripts/vendor_cjk_fonts.sh has run. -->
 
   <script>document.write(`<script src="${window.tokenDashboardPath('/static/vendor/tailwindcss-3.4.17.js')}"><\/script>`);</script>
   <script>if (window.tailwind) tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: {
-    sans: ['ui-sans-serif', 'system-ui', 'var(--font-cjk)', 'sans-serif', '"Apple Color Emoji"', '"Segoe UI Emoji"', '"Segoe UI Symbol"', '"Noto Color Emoji"'],
-    mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'var(--font-cjk-mono)', 'var(--font-cjk)', 'monospace'],
+    sans: ['var(--font-sans)'],
+    mono: ['var(--font-mono)'],
   } } } }</script>
   <script>document.write(`<script src="${window.tokenDashboardPath('/static/vendor/chart-4.4.0.umd.min.js')}"><\/script>`);</script>
   <script>document.write(`<script src="${window.tokenDashboardPath('/static/vendor/three-0.160.0.min.js')}"><\/script>`);</script>
@@ -55,11 +52,12 @@
 
   <style>
     :root {
-      /* Latin and CJK need different families here: Fira ships no Han glyph, so
-         the tail of each stack decides whether Chinese reads as a sans that
-         matches the UI or as whatever serif the browser falls back to. The tail
-         is its own property because Han characters are shared by three of the
-         six languages this UI ships, and each writes some of them differently. */
+      /* Latin and CJK need different families here: no Latin face in either
+         stack carries a Han glyph, so the tail decides whether Chinese reads as
+         a sans that matches the UI or as whatever serif the browser falls back
+         to. The tail is its own property because Han characters are shared by
+         three of the six languages this UI ships, and each writes some of them
+         differently. */
       --font-cjk-sc: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Microsoft JhengHei", "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC";
       --font-cjk-ja: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", "Source Han Sans JP";
       --font-cjk-ko: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", "Source Han Sans KR";
@@ -68,8 +66,8 @@
       --font-cjk-mono-ja: "Sarasa Mono J", "Noto Sans Mono CJK JP";
       --font-cjk-mono-ko: "Sarasa Mono K", "Noto Sans Mono CJK KR";
       --font-cjk-mono: var(--font-cjk-mono-sc);
-      --font-sans: "Fira Sans", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", var(--font-cjk), "Apple Color Emoji", "Segoe UI Emoji";
-      --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", var(--font-cjk-mono), var(--font-cjk), monospace;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, var(--font-cjk), "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+      --font-mono: "Geist Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", var(--font-cjk-mono), var(--font-cjk), monospace;
       --color-primary: #1E40AF;
       --color-secondary: #3B82F6;
       --color-cta: #F59E0B;
@@ -82,8 +80,26 @@
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
       --shadow-lg: 0 16px 44px rgba(15, 23, 42, 0.12);
 
+      /* Radius scale: every themed radius resolves through these three, so a
+         theme that re-scales --radius-md/--radius-lg reaches buttons, fields,
+         panels and cards at once. */
+      --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
+
+      /* Solid raised surface (inputs, sticky table headers) derived from the
+         glass token every theme overrides, so a tinted canvas tints its fields. */
+      --color-surface: color-mix(in srgb, var(--color-surface-glass) 92%, var(--color-bg));
+      --color-field: color-mix(in srgb, var(--color-surface) 92%, #FFFFFF);
+      /* Semantic status tones. Component rules use these instead of a hex per
+         mode, which is what kept the deltas, notes and tier chips off-theme. */
+      --color-error: #B42318;
+      --color-success: #16A34A;
+      --color-warning: #B45309;
+      --color-row-zebra: color-mix(in srgb, var(--color-text) 2.5%, transparent);
+      --table-cell-pad: 8px 12px;
+      --hover-lift: -1px;
+      --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-primary) 26%, transparent);
 
       --t-fast: 180ms;
       --t-med: 240ms;
@@ -140,6 +156,8 @@
     body {
       min-height: 100%;
       font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
       background: radial-gradient(1200px 600px at 20% -10%, rgba(59,130,246,0.16), transparent 65%),
                   radial-gradient(900px 600px at 90% 10%, rgba(245,158,11,0.12), transparent 55%),
                   var(--color-bg);
@@ -149,6 +167,13 @@
       overflow-x: clip;
       max-width: 100vw;
     }
+
+    /* One type scale for headings. The `[class]` selectors sit above Tailwind's
+       font-* utilities, which the play build injects after this sheet and which
+       would otherwise set every heading to 800. */
+    h1[class] { font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+    h2[class] { font-weight: 600; line-height: 1.25; letter-spacing: -0.005em; }
+    h3[class] { font-weight: 600; line-height: 1.3; }
 
     /* Simplified Chinese, Japanese and Korean. Translated labels sit on the mono
        stack and on uppercase tracking, neither of which a Han glyph is drawn
@@ -236,7 +261,7 @@
       width: 20px;
       height: 20px;
       color: var(--tool-brand);
-      font: 800 12px/1 "Fira Code", ui-monospace, monospace;
+      font: 800 12px/1 var(--font-mono);
       text-transform: uppercase;
     }
 
@@ -330,42 +355,27 @@
       50% { background-position: 100% 0; }
     }
 
-    .mono { font-family: var(--font-mono); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-    /* Card system */
-    .surface {
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      backdrop-filter: blur(12px);
-      transition: all var(--t-med) ease;
-    }
-
-    .surface:hover {
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-      transform: translateY(-2px);
-    }
-
-    /* Inputs */
+    /* Inputs. background-color, not the shorthand: the shorthand would reset
+       .style-select's caret image wherever this rule wins on specificity. */
     .ui-input {
       border: 2px solid var(--color-border);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       padding: 10px 14px;
-      background: white;
+      background-color: var(--color-field);
       color: var(--color-text);
-      transition: all var(--t-fast) ease;
+      transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
       min-height: 44px;
       font-size: 14px;
     }
     .ui-input:hover {
-      border-color: rgba(30,64,175,0.3);
+      border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
     }
     .ui-input:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 4px rgba(30,64,175,0.1), 0 1px 3px rgba(0,0,0,0.1);
-      transform: translateY(-1px);
+      box-shadow: var(--focus-ring);
     }
 
     /* Buttons */
@@ -374,7 +384,7 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       padding: 10px 14px;
       min-height: 44px;
       font-weight: 600;
@@ -404,17 +414,21 @@
       height: 300px;
     }
 
-    .btn:focus { outline: none; box-shadow: 0 0 0 4px rgba(30,64,175,0.16); }
+    .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
+    /* The primary control follows --color-primary, so a theme that re-points it
+       gets a matching button instead of the base blue. `color` stays a literal
+       white default: the themes that need dark ink on a pale primary set it
+       themselves (studio dark, brutalist). */
     .btn-primary {
-      background: linear-gradient(135deg, var(--color-primary) 0%, #2563EB 100%);
-      color: white;
-      box-shadow: 0 10px 24px rgba(30, 64, 175, 0.25), 0 4px 8px rgba(30, 64, 175, 0.15);
+      background-image: linear-gradient(135deg, var(--color-primary) 0%, color-mix(in srgb, var(--color-primary) 78%, var(--color-secondary)) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 28%, transparent);
       border: none;
     }
     .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(30, 64, 175, 0.3), 0 6px 12px rgba(30, 64, 175, 0.2);
+      transform: translateY(var(--hover-lift));
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--color-primary) 34%, transparent);
     }
     .btn-primary:active { transform: translateY(0px); }
 
@@ -433,7 +447,7 @@
       width: min(390px, calc(100vw - 24px));
       padding: 15px;
       border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border));
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       color: var(--color-text);
       background: color-mix(in srgb, var(--color-surface-glass) 97%, var(--color-bg));
       box-shadow: var(--shadow-md), 0 18px 44px color-mix(in srgb, var(--color-text) 15%, transparent);
@@ -448,7 +462,7 @@
       width: 30px;
       height: 30px;
       place-items: center;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       color: var(--color-primary);
       background: color-mix(in srgb, var(--color-primary) 11%, transparent);
     }
@@ -457,8 +471,8 @@
     .refresh-report[data-status="cached"] .refresh-report-mark,
     .refresh-report[data-status="cachedPreserved"] .refresh-report-mark,
     .refresh-report[data-status="failed"] .refresh-report-mark {
-      color: #B45309;
-      background: color-mix(in srgb, #D97706 13%, transparent);
+      color: var(--color-warning);
+      background: color-mix(in srgb, var(--color-warning) 13%, transparent);
     }
     /* The success glyph sat at theme-primary-on-thin-tint: on warm light surfaces it
        washed out against the blurred panel, and reviewers could not find it. Darken
@@ -467,7 +481,7 @@
       color: color-mix(in srgb, var(--color-primary) 45%, #0b1220);
       background: color-mix(in srgb, var(--color-primary) 16%, transparent);
     }
-    .refresh-report-title { margin: 0; font-size: 14px; font-weight: 850; letter-spacing: -0.01em; }
+    .refresh-report-title { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
     .refresh-report-meta { margin: 2px 0 0; color: var(--color-muted); font-size: 11px; line-height: 1.4; }
     .refresh-report-close {
       display: grid;
@@ -475,7 +489,7 @@
       height: 28px;
       place-items: center;
       border: 0;
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
       /* A borderless muted glyph reads as decoration, not as the close affordance —
          under light themes it effectively disappeared, which is why the panel felt
          unclosable. Give it a visible chip so the X is found instantly. */
@@ -495,10 +509,10 @@
       min-width: 0;
       padding: 9px 10px;
       border: 1px solid color-mix(in srgb, var(--color-border) 78%, transparent);
-      border-radius: 11px;
+      border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--color-primary) 3%, transparent);
     }
-    .refresh-report-delta strong { display: block; overflow: hidden; font-size: 13px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+    .refresh-report-delta strong { display: block; overflow: hidden; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .refresh-report-delta span { display: block; margin-top: 2px; color: var(--color-muted); font-size: 10px; font-weight: 700; }
     .refresh-report-summary {
       display: flex;
@@ -513,9 +527,9 @@
     .refresh-report-retained {
       margin: 9px 0 0;
       padding: 9px 10px;
-      border-radius: 11px;
-      color: color-mix(in srgb, #92400E 88%, var(--color-text));
-      background: color-mix(in srgb, #F59E0B 11%, transparent);
+      border-radius: var(--radius-sm);
+      color: color-mix(in srgb, var(--color-warning) 88%, var(--color-text));
+      background: color-mix(in srgb, var(--color-warning) 11%, transparent);
       font-size: 11px;
       font-weight: 650;
       line-height: 1.45;
@@ -537,7 +551,7 @@
       .refresh-icon-spin { animation-duration: 1.8s; }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 639px) {
       /* Anchoring the card to the narrow refresh button pushed its 366px body past
          the viewport (right edge 403px at 390px width). Re-anchor to the full-width
          header card instead, so the card spans it and its close button stays clear. */
@@ -546,49 +560,21 @@
     }
 
     .btn-ghost {
-      background: rgba(15, 23, 42, 0.04);
+      background: color-mix(in srgb, var(--color-text) 4%, transparent);
       color: var(--color-text);
-      border: 1px solid rgba(226,232,240,0.9);
+      border: 1px solid var(--color-border);
     }
     .btn-ghost:hover {
-      background: rgba(15, 23, 42, 0.08);
-      transform: translateY(-1px);
-      border-color: rgba(30,64,175,0.3);
+      background: color-mix(in srgb, var(--color-text) 8%, transparent);
+      transform: translateY(var(--hover-lift));
+      border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-border));
     }
 
-    /* Tabs */
+    /* Tabs. Only cursor/positioning survive here: the visual layer lives in the
+       design-system block further down, which sets `all` on the same selector. */
     .tab-btn {
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-weight: 600;
-      font-size: 14px;
-      border: 2px solid rgba(226,232,240,1);
-      transition: all var(--t-med) ease;
       cursor: pointer;
-      min-height: 44px;
       position: relative;
-    }
-    .tab-btn:hover {
-      border-color: rgba(30,64,175,0.4);
-      background: rgba(30,64,175,0.05);
-      transform: translateY(-1px);
-    }
-    .tab-btn[aria-selected="true"] {
-      background: linear-gradient(135deg, rgba(30,64,175,0.12) 0%, rgba(59,130,246,0.08) 100%);
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-      box-shadow: 0 4px 12px rgba(30,64,175,0.15);
-    }
-    .tab-btn[aria-selected="true"]::after {
-      content: '';
-      position: absolute;
-      bottom: -2px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60%;
-      height: 3px;
-      background: var(--color-primary);
-      border-radius: 3px 3px 0 0;
     }
 
     .topbar-control-rail {
@@ -632,7 +618,7 @@
       gap: 10px;
       padding: 7px 10px;
       border: 1px solid var(--color-border);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: var(--color-surface-glass);
       color: var(--color-text);
       cursor: pointer;
@@ -764,7 +750,7 @@
       gap: 3px;
       padding: 6px;
       border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border));
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       background: color-mix(in srgb, var(--color-surface-glass) 96%, var(--color-bg));
       box-shadow: var(--shadow-md), 0 14px 34px color-mix(in srgb, var(--color-text) 13%, transparent);
       backdrop-filter: blur(16px);
@@ -822,16 +808,16 @@
     .settings-trigger { gap: 7px; }
     .settings-trigger svg { flex: 0 0 auto; }
     .app-modal-backdrop[hidden] { display: none; }
-    .settings-panel { position: static; z-index: 110; width: min(420px, calc(100vw - 32px)); max-height: min(78vh, 760px); overflow-y: auto; padding: 16px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface-glass, var(--color-bg)); box-shadow: var(--shadow-md),0 16px 42px color-mix(in srgb,var(--color-text) 16%,transparent); scrollbar-width: thin; }
+    .settings-panel { position: static; z-index: 110; width: min(420px, calc(100vw - 32px)); max-height: min(78vh, 760px); overflow-y: auto; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-glass, var(--color-bg)); box-shadow: var(--shadow-md),0 16px 42px color-mix(in srgb,var(--color-text) 16%,transparent); scrollbar-width: thin; }
     .settings-panel-close { margin-left: auto; display: inline-flex; padding: 5px; border-radius: 8px; color: var(--color-muted); background: transparent; border: none; cursor: pointer; }
     .settings-panel-close:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 8%, transparent); }
-    .update-dot { width: 7px; height: 7px; border-radius: 9999px; background: #ef4444; margin-left: auto; flex-shrink: 0; box-shadow: 0 0 0 2px color-mix(in srgb, #ef4444 25%, transparent); }
+    .update-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--color-error); margin-left: auto; flex-shrink: 0; box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-error) 25%, transparent); }
     .settings-panel-head { position: sticky; z-index: 2; top: -16px; display: flex; align-items: center; gap: 9px; margin: -1px -2px 0; padding: 1px 2px 13px; background: color-mix(in srgb,var(--color-surface-glass) 97%,var(--color-bg)); }
     .settings-panel-head svg { color: var(--color-primary); }
-    .settings-panel-head h2 { margin: 0; font-size: 13px; font-weight: 850; }
+    .settings-panel-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
     .settings-panel-body { display: grid; gap: 0; padding-top: 12px; }
     .settings-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 48px; }
-    .settings-label { color: var(--color-muted); font-size: 11px; font-weight: 700; }
+    .settings-label { color: var(--color-muted); font-size: 11px; font-weight: 600; }
     .settings-control-button { min-width: 72px; min-height: 32px; padding: 5px 9px; gap: 6px; border-radius: 8px; font-size: 11px; }
     .settings-select { min-width: 142px; min-height: 34px; padding-block: 5px; }
     .settings-install { display: flex; width: 100%; min-height: 36px; margin-top: 2px; padding: 7px 10px; gap: 7px; font-size: 11px; }
@@ -843,21 +829,18 @@
     .server-settings-list { display: grid; gap: 14px; }
     .server-setting-row { display: grid; grid-template-columns: 10px minmax(0,1fr) auto; align-items: center; gap: 9px; min-height: 44px; padding: 0 8px 0 11px; }
     .server-health-dot { width: 10px; height: 10px; border: 1.5px solid color-mix(in srgb,var(--color-muted) 42%,transparent); border-radius: 50%; background: transparent; box-sizing: border-box; }
-    .server-health-dot[data-state="ok"] { border-color: #2F9E5B; background: #2F9E5B; box-shadow: 0 0 0 3px color-mix(in srgb,#2F9E5B 13%,transparent); }
-    .server-health-dot[data-state="error"] { border-color: #D94848; background: #D94848; box-shadow: 0 0 0 3px color-mix(in srgb,#D94848 11%,transparent); }
-    .server-health-dot[data-state="testing"] { border-color: #C27C2C; background: #C27C2C; animation: server-health-pulse 1.4s ease-in-out infinite; }
-    @keyframes server-health-pulse { 50% { opacity: .45; box-shadow: 0 0 0 4px color-mix(in srgb,#C27C2C 12%,transparent); } }
-    html.dark .server-health-dot[data-state="ok"] { border-color: #34D399; background: #34D399; box-shadow: 0 0 0 3px color-mix(in srgb,#34D399 15%,transparent); }
-    html.dark .server-health-dot[data-state="error"] { border-color: #F87171; background: #F87171; box-shadow: 0 0 0 3px color-mix(in srgb,#F87171 14%,transparent); }
-    html.dark .server-health-dot[data-state="testing"] { border-color: #FBBF24; background: #FBBF24; }
+    .server-health-dot[data-state="ok"] { border-color: var(--color-success); background: var(--color-success); box-shadow: 0 0 0 3px color-mix(in srgb,var(--color-success) 14%,transparent); }
+    .server-health-dot[data-state="error"] { border-color: var(--color-error); background: var(--color-error); box-shadow: 0 0 0 3px color-mix(in srgb,var(--color-error) 12%,transparent); }
+    .server-health-dot[data-state="testing"] { border-color: var(--color-warning); background: var(--color-warning); animation: server-health-pulse 1.4s ease-in-out infinite; }
+    @keyframes server-health-pulse { 50% { opacity: .45; box-shadow: 0 0 0 4px color-mix(in srgb,var(--color-warning) 12%,transparent); } }
     .server-health-dot.inline { display: inline-block; vertical-align: -1px; margin-right: 6px; }
     .server-row-copy { display: flex; align-items: baseline; min-width: 0; gap: 5px; line-height: 1.2; }
-    .server-row-name { flex: 0 0 auto; max-width: 42%; overflow: hidden; color: var(--color-text); font-size: 12px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .server-row-name { flex: 0 0 auto; max-width: 42%; overflow: hidden; color: var(--color-text); font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .server-row-separator { flex: 0 0 auto; color: var(--color-muted); font-size: 10px; }
     .server-row-host { min-width: 0; overflow: hidden; color: var(--color-muted); font-family: var(--font-mono); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
     .server-remove { width: 34px; height: 34px; }
     .server-remove { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid transparent; border-radius: 8px; color: var(--color-muted); background: transparent; cursor: pointer; transition: color var(--t-fast) ease,background var(--t-fast) ease,border-color var(--t-fast) ease; }
-    .server-remove:is(:hover,:focus-visible) { outline: none; border-color: color-mix(in srgb,#D94848 25%,var(--color-border)); background: color-mix(in srgb,#D94848 8%,transparent); color: #C93636; }
+    .server-remove:is(:hover,:focus-visible) { outline: none; border-color: color-mix(in srgb,var(--color-error) 25%,var(--color-border)); background: color-mix(in srgb,var(--color-error) 8%,transparent); color: var(--color-error); }
     /* Host header plus one row per route: the host is what the user manages, the route is
        what the network reaches, and the two need to read as different things. */
     .server-host-block { min-width: 0; }
@@ -865,18 +848,15 @@
     .server-route-list { display: grid; gap: 2px; margin: 0 8px 8px 30px; }
     .server-route-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto auto; align-items: center; gap: 7px; min-height: 30px; }
     .server-route-url { min-width: 0; overflow: hidden; color: var(--color-muted); font-family: var(--font-mono); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-    .server-route-url[data-invalid="true"] { color: #B42318; }
-    html.dark .server-route-url[data-invalid="true"] { color: #F87171; }
+    .server-route-url[data-invalid="true"] { color: var(--color-error); }
     .server-route-ms { color: var(--color-text); font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; }
-    .server-route-badge { padding: 1px 6px; border: 1px solid color-mix(in srgb,var(--color-border) 80%,transparent); border-radius: 999px; color: var(--color-muted); font-size: 9px; font-weight: 750; white-space: nowrap; }
-    .server-route-badge[data-badge="active"] { border-color: color-mix(in srgb,#2F9E5B 40%,transparent); background: color-mix(in srgb,#2F9E5B 10%,transparent); color: #267C4A; }
-    html.dark .server-route-badge[data-badge="active"] { color: #6EE7B7; }
-    .server-route-badge[data-badge="pinned"] { border-color: color-mix(in srgb,#4C6FE7 40%,transparent); background: color-mix(in srgb,#4C6FE7 10%,transparent); color: #3A56C4; }
+    .server-route-badge { padding: 1px 6px; border: 1px solid color-mix(in srgb,var(--color-border) 80%,transparent); border-radius: 999px; color: var(--color-muted); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .server-route-badge[data-badge="active"] { border-color: color-mix(in srgb,var(--color-success) 40%,transparent); background: color-mix(in srgb,var(--color-success) 10%,transparent); color: var(--color-success); }
+    .server-route-badge[data-badge="pinned"] { border-color: color-mix(in srgb,var(--color-primary) 40%,transparent); background: color-mix(in srgb,var(--color-primary) 10%,transparent); color: var(--color-primary); }
     .server-route-badge[data-badge="origin"] { border-color: color-mix(in srgb,var(--color-primary) 35%,transparent); color: var(--color-primary); }
-    .server-route-badge[data-badge="warn"] { border-color: color-mix(in srgb,#C27C2C 45%,transparent); background: color-mix(in srgb,#C27C2C 10%,transparent); color: #A86720; }
-    html.dark .server-route-badge[data-badge="warn"] { color: #FCD34D; }
-    .server-route-badge[data-badge="error"] { border-color: color-mix(in srgb,#D94848 40%,transparent); background: color-mix(in srgb,#D94848 8%,transparent); color: #C93636; }
-    html.dark .server-route-badge[data-badge="error"] { color: #FCA5A5; }
+    .server-route-badge[data-badge="warn"] { border-color: color-mix(in srgb,var(--color-warning) 45%,transparent); background: color-mix(in srgb,var(--color-warning) 10%,transparent); color: var(--color-warning); }
+    .server-route-badge[data-badge="error"] { border-color: color-mix(in srgb,var(--color-error) 40%,transparent); background: color-mix(in srgb,var(--color-error) 8%,transparent); color: var(--color-error); }
+    html.dark .server-route-badge[data-badge="error"] { color: var(--color-error); }
     .server-route-actions { display: inline-flex; align-items: center; gap: 2px; }
     .server-route-actions .server-remove { width: 26px; height: 26px; }
     .server-editable { padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
@@ -884,21 +864,22 @@
     .server-editable:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 3px; }
     .server-row-name.server-editable { max-width: 100%; }
     .server-route-note { margin: 2px 0 0; color: var(--color-muted); font-size: 10px; font-weight: 650; line-height: 1.4; }
-    .server-route-note[data-tone="warn"], .server-route-note[data-tone="error"] { color: #D12F2F; }
+    .server-route-note[data-tone="warn"] { color: var(--color-warning); }
+    .server-route-note[data-tone="error"] { color: var(--color-error); }
     .server-inline-editor { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
     .server-inline-editor .ui-input { flex: 1 1 180px; min-width: 0; min-height: 32px; padding: 5px 8px; font-size: 11px; font-family: var(--font-mono); }
     .server-inline-editor .btn { min-height: 32px; padding: 5px 10px; font-size: 11px; }
     .server-host-actions { display: inline-flex; align-items: center; gap: 2px; }
     .server-add-form { display: grid; gap: 7px; margin-top: 16px; }
-    .server-add-title { margin: 0 0 1px; color: var(--color-muted); font-size: 11px; font-weight: 750; }
+    .server-add-title { margin: 0 0 1px; color: var(--color-muted); font-size: 11px; font-weight: 700; }
     .server-add-form .ui-input { min-height: 40px; padding: 8px 11px; border-width: 1px; font-size: 12px; }
-    .server-add-form .ui-input[data-invalid="true"] { border-color: #D94848; box-shadow: 0 0 0 3px color-mix(in srgb,#D94848 10%,transparent); }
+    .server-add-form .ui-input[data-invalid="true"] { border-color: var(--color-error); box-shadow: 0 0 0 3px color-mix(in srgb,var(--color-error) 12%,transparent); }
     .server-form-actions { display: grid; grid-template-columns: minmax(82px,.7fr) minmax(132px,1.3fr); gap: 8px; }
     .server-form-actions .btn { min-height: 40px; padding: 8px 11px; font-size: 12px; }
     .server-form-status { display: flex; align-items: flex-start; min-height: 34px; margin: 0; padding-top: 2px; color: var(--color-muted); font-size: 10px; font-weight: 650; line-height: 1.45; }
-    .server-form-status[data-state="success"] { color: #267C4A; }
-    .server-form-status[data-state="error"] { color: #D12F2F; }
-    .server-form-status[data-state="testing"] { color: #A86720; }
+    .server-form-status[data-state="success"] { color: var(--color-success); }
+    .server-form-status[data-state="error"] { color: var(--color-error); }
+    .server-form-status[data-state="testing"] { color: var(--color-warning); }
     .settings-preferences { margin-top: 8px; }
     .settings-panel .settings-install { margin-top: 10px; min-height: 40px; }
     /* Flat settings sheet: spacing and type carry the structure, so buttons
@@ -907,18 +888,20 @@
     .settings-panel .btn { border-color: transparent !important; }
     .settings-panel .btn-ghost { background: color-mix(in srgb, var(--color-text) 6%, transparent) !important; }
     .settings-panel .btn-ghost:hover { background: color-mix(in srgb, var(--color-text) 11%, transparent) !important; }
-    .overview-readable-tokens-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 8px; border-radius: 8px; cursor: pointer; font-size: 10px; font-weight: 750; }
+    .overview-readable-tokens-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 5px 8px; border-radius: 8px; cursor: pointer; font-size: 10px; font-weight: 700; }
     .overview-readable-tokens-track { position: relative; flex: 0 0 auto; width: 28px; height: 16px; border-radius: 999px; background: var(--color-border); transition: background var(--t-fast) ease; }
     .overview-readable-tokens-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-bg); box-shadow: 0 1px 4px rgba(15, 23, 42, .22); transition: transform var(--t-fast) ease; }
     .overview-readable-tokens-toggle[aria-checked="true"] .overview-readable-tokens-track { background: var(--color-primary); }
     .overview-readable-tokens-toggle[aria-checked="true"] .overview-readable-tokens-track::after { transform: translateX(12px); }
     .overview-token-value-wrap { position: relative; width: max-content; max-width: 100%; }
+    /* A number that ticks must not jitter: the KPI readouts keep tabular figures. */
+    #totalTokens, #totalCost, #totalMessages, #overviewActiveTime, #avgCacheHitRate { font-variant-numeric: tabular-nums; }
     /* Every card in the KPI row keeps its exact figure in a hover readout, not
        just Tokens. --kpi-tone carries the card value's own colour so the readout
        mirrors the number it belongs to instead of wearing a foreign one, and the
        translucent tint over a backdrop blur keeps the card readable through it
        instead of hiding behind an opaque slab. */
-    .overview-token-exact-tooltip { --kpi-tooltip-tone: var(--kpi-tone, var(--color-primary)); position: absolute; z-index: 70; left: 0; bottom: calc(100% + 3px); max-width: min(320px, calc(100vw - 48px)); padding: 7px 12px; border: 1px solid color-mix(in srgb, var(--kpi-tooltip-tone) 34%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--kpi-tooltip-tone) 14%, color-mix(in srgb, var(--color-surface-glass) 58%, transparent)); color: var(--kpi-tooltip-tone); font-size: 13px; font-weight: 800; line-height: 1.15; letter-spacing: .01em; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(4px); transition: opacity var(--t-fast) ease, transform var(--t-fast) ease, visibility var(--t-fast) ease; box-shadow: 0 6px 16px rgba(15, 23, 42, .3); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); }
+    .overview-token-exact-tooltip { --kpi-tooltip-tone: var(--kpi-tone, var(--color-primary)); position: absolute; z-index: 70; left: 0; bottom: calc(100% + 3px); max-width: min(320px, calc(100vw - 48px)); padding: 7px 12px; border: 1px solid color-mix(in srgb, var(--kpi-tooltip-tone) 34%, transparent); border-radius: var(--radius-md); background: color-mix(in srgb, var(--kpi-tooltip-tone) 14%, color-mix(in srgb, var(--color-surface-glass) 58%, transparent)); color: var(--kpi-tooltip-tone); font-size: 13px; font-weight: 700; line-height: 1.15; letter-spacing: .01em; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(4px); transition: opacity var(--t-fast) ease, transform var(--t-fast) ease, visibility var(--t-fast) ease; box-shadow: var(--shadow-md); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); }
     /* A model name has no natural break, so that one readout wraps instead of
        running off the side of its card. */
     .overview-token-exact-tooltip[data-wrap="true"] { white-space: normal; overflow-wrap: anywhere; text-align: left; max-width: min(260px, calc(100vw - 48px)); }
@@ -935,7 +918,7 @@
     .overview-token-value-wrap:hover .overview-token-exact-tooltip,
     .overview-token-value-wrap:has(:focus-visible) .overview-token-exact-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }
 
-    @media (max-width: 640px) {
+    @media (max-width: 639px) {
       .date-range-control { width: 100%; min-width: 0; }
       .quick-range-more-menu { right: auto; left: 0; transform-origin: top left; }
       .settings-trigger>span { display: none; }
@@ -996,8 +979,8 @@
       padding: 6px;
       background: var(--color-surface-glass);
       border: 2px solid var(--color-border);
-      border-radius: 10px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
       backdrop-filter: blur(8px);
     }
     .quota-visibility-panel.hidden {
@@ -1038,7 +1021,7 @@
 
     .style-select option {
       color: var(--color-text);
-      background: white;
+      background-color: var(--color-surface);
     }
 
     @media (min-width: 1024px) {
@@ -1070,31 +1053,6 @@
     .apps-model-table { table-layout: fixed; min-width: 720px; }
     .apps-model-table th, .apps-model-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Calendar heatmap styles - 10 levels */
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(53, 14px);
-      gap: 3px;
-    }
-    .calendar-day {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
-      cursor: pointer;
-      transition: transform var(--t-fast) ease, filter var(--t-fast) ease;
-      border: 1px solid rgba(226,232,240,0.55);
-    }
-    .calendar-day:hover { transform: translateY(-1px); filter: brightness(0.96); }
-    .calendar-day.level-0 { background: #EEF2F7; }
-    .calendar-day.level-1 { background: #C7D2FE; }
-    .calendar-day.level-2 { background: #A5B4FC; }
-    .calendar-day.level-3 { background: #818CF8; }
-    .calendar-day.level-4 { background: #60A5FA; }
-    .calendar-day.level-5 { background: #3B82F6; }
-    .calendar-day.level-6 { background: #2563EB; }
-    .calendar-day.level-7 { background: #1D4ED8; }
-    .calendar-day.level-8 { background: #1E40AF; }
-    .calendar-day.level-9 { background: #172554; }
 
     .tab-content { display: none; }
     .tab-content.active { display: block; }
@@ -1113,8 +1071,8 @@
 
     .heatmap-day-labels{display:grid;grid-template-columns:repeat(7,var(--hm-cell));gap:var(--hm-gap);margin-bottom:8px;justify-content:center;}
     .heatmap-day-labels div{width:var(--hm-cell);height:14px;line-height:14px;text-align:center;font-size:11px;color:var(--color-muted);font-weight:600;}
-    .heatmap-day-labels div.strong{color:var(--color-primary);font-weight:800;}
-    .heatmap-cell{width:var(--hm-cell);height:var(--hm-cell);border-radius:6px;border:1px solid rgba(226,232,240,0.7);cursor:pointer;transition:transform 160ms ease, filter 160ms ease;touch-action:manipulation;}
+    .heatmap-day-labels div.strong{color:var(--color-primary);font-weight:700;}
+    .heatmap-cell{width:var(--hm-cell);height:var(--hm-cell);border-radius:6px;border:1px solid color-mix(in srgb,var(--color-border) 78%,transparent);cursor:pointer;transition:transform 160ms ease, filter 160ms ease;touch-action:manipulation;}
     .heatmap-cell:hover{transform:translateY(-1px);filter:brightness(0.98);}
     .heatmap-month-grid{display:grid;grid-template-columns:repeat(7,var(--hm-cell));gap:var(--hm-gap);width:max-content;margin:0 auto;}
 
@@ -1124,12 +1082,12 @@
        drifts the labels off their rows, worst at the bottom row. */
     .heatmap-year-ylabels{display:grid;grid-template-rows:repeat(7,var(--hy-cell));gap:var(--hy-gap);min-width:32px;margin-top:18px;}
     .heatmap-year-ylabels div{height:var(--hy-cell);line-height:var(--hy-cell);font-size:11px;color:var(--color-muted);font-weight:600;}
-    .heatmap-year-ylabels div.strong{color:var(--color-primary);font-weight:800;}
+    .heatmap-year-ylabels div.strong{color:var(--color-primary);font-weight:700;}
     .heatmap-year-main{display:flex;flex-direction:column;align-items:flex-start;}
     .heatmap-year-months{display:grid;grid-auto-flow:column;grid-auto-columns:var(--hy-cell);gap:var(--hy-gap);height:14px;align-items:end;padding-top:0;}
     .heatmap-year-months div{height:14px;line-height:14px;font-size:11px;color:var(--color-muted);font-weight:700;letter-spacing:0.02em;white-space:nowrap;}
     .heatmap-year-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--hy-cell));grid-auto-columns:var(--hy-cell);gap:var(--hy-gap);padding-top:4px;}
-    .heatmap-year-cell{width:var(--hy-cell);height:var(--hy-cell);border-radius:3px;border:1px solid rgba(226,232,240,0.6);cursor:pointer;}
+    .heatmap-year-cell{width:var(--hy-cell);height:var(--hy-cell);border-radius:3px;border:1px solid color-mix(in srgb,var(--color-border) 70%,transparent);cursor:pointer;}
 
     .profile-activity-shell{max-width:732px;margin:0 auto;}
     .profile-activity-summary-scroll{overflow-x:auto;padding-bottom:2px;}
@@ -1139,10 +1097,10 @@
     .profile-activity-stat[data-tone="cost"]{--profile-stat-tone:var(--color-cost);}
     .profile-activity-stat[data-tone="cta"]{--profile-stat-tone:var(--color-cta);}
     .profile-activity-stat+.profile-activity-stat::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--color-border);}
-    .profile-activity-stat dd{margin:0;color:var(--profile-stat-tone);font-weight:850;font-size:15px;text-shadow:0 0 14px color-mix(in srgb,var(--profile-stat-tone) 20%,transparent);}
+    .profile-activity-stat dd{margin:0;color:var(--profile-stat-tone);font-weight:700;font-size:15px;text-shadow:0 0 14px color-mix(in srgb,var(--profile-stat-tone) 20%,transparent);}
     .profile-activity-stat dt{margin-top:3px;color:var(--color-muted);font-size:12px;white-space:nowrap;}
     .profile-activity-head{display:flex;align-items:center;gap:8px;margin:32px 0 12px;}
-    .profile-activity-head h3{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:16px;font-weight:800;}
+    .profile-activity-head h3{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:16px;font-weight:700;}
     .profile-activity-head h3::before{content:"";width:4px;height:16px;border-radius:999px;background:var(--color-primary);box-shadow:0 0 12px color-mix(in srgb,var(--color-primary) 38%,transparent);}
     .profile-activity-mode{border:1px solid transparent;border-radius:999px;padding:5px 9px;background:transparent;color:var(--color-muted);font:inherit;line-height:1.2;cursor:pointer;transition:color .15s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;}
     .profile-activity-mode:is(:hover,:focus-visible){color:var(--color-text);border-color:color-mix(in srgb,var(--color-primary) 18%,transparent);background:color-mix(in srgb,var(--color-primary) 8%,transparent);}
@@ -1160,9 +1118,9 @@
     .profile-activity-week-hits{position:absolute;inset:0;display:grid;grid-template-columns:repeat(52,minmax(8px,1fr));gap:3.5px;pointer-events:none;}
     .profile-activity-week-hit{position:relative;min-width:8px;border:0;background:transparent;padding:0;pointer-events:auto;cursor:pointer;}
     .profile-activity-week-hit:focus-visible{outline:2px solid color-mix(in srgb,var(--color-primary) 62%,transparent);outline-offset:2px;border-radius:2px;}
-    .profile-activity-tooltip{position:fixed;z-index:120;width:min(260px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:hidden;contain:layout paint style;border:1px solid color-mix(in srgb,var(--color-primary) 24%,var(--color-border));border-radius:10px;background:color-mix(in srgb,var(--color-surface-glass) 96%,var(--color-bg));color:var(--color-text);box-shadow:var(--shadow-md),0 0 24px color-mix(in srgb,var(--color-primary) 10%,transparent);white-space:normal;text-align:left;font-size:11px;line-height:1.35;pointer-events:none;backdrop-filter:blur(18px);}
+    .profile-activity-tooltip{position:fixed;z-index:120;width:min(260px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:0;overflow:hidden;contain:layout paint style;border:1px solid color-mix(in srgb,var(--color-primary) 24%,var(--color-border));border-radius:var(--radius-md);background:color-mix(in srgb,var(--color-surface-glass) 96%,var(--color-bg));color:var(--color-text);box-shadow:var(--shadow-md),0 0 24px color-mix(in srgb,var(--color-primary) 10%,transparent);white-space:normal;text-align:left;font-size:11px;line-height:1.35;pointer-events:none;backdrop-filter:blur(18px);}
     .profile-activity-tooltip[hidden]{display:none;}
-    .profile-activity-tooltip-header{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-primary) 20%,var(--color-border));background:color-mix(in srgb,var(--color-primary) 12%,transparent);color:var(--color-primary);font-weight:800;letter-spacing:.01em;}
+    .profile-activity-tooltip-header{padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--color-primary) 20%,var(--color-border));background:color-mix(in srgb,var(--color-primary) 12%,transparent);color:var(--color-primary);font-weight:700;letter-spacing:.01em;}
     .profile-activity-tooltip-body{padding:6px 10px 8px;}
     .profile-activity-tooltip-row{--profile-tooltip-tone:var(--color-primary);display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:7px;padding:3px 0;}
     .profile-activity-tooltip-row[data-tone="secondary"]{--profile-tooltip-tone:var(--color-secondary);}
@@ -1173,8 +1131,8 @@
     .profile-activity-tooltip-row[data-key="estimatedCost"]{margin-top:4px;padding-top:7px;border-top:1px solid var(--color-border);}
     .profile-activity-tooltip-dot{width:6px;height:6px;border-radius:50%;background:var(--profile-tooltip-tone);box-shadow:0 0 7px color-mix(in srgb,var(--profile-tooltip-tone) 42%,transparent);}
     .profile-activity-tooltip-label{min-width:0;color:var(--color-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .profile-activity-tooltip-value{color:var(--profile-tooltip-tone);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums;font-weight:750;text-align:right;white-space:nowrap;}
-    .profile-activity-tooltip-row[data-prominent="true"] .profile-activity-tooltip-value{font-size:13px;font-weight:850;}
+    .profile-activity-tooltip-value{color:var(--profile-tooltip-tone);font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:700;text-align:right;white-space:nowrap;}
+    .profile-activity-tooltip-row[data-prominent="true"] .profile-activity-tooltip-value{font-size:13px;font-weight:700;}
     .profile-activity-shell,.overview-profile-band{--profile-milestone-1:color-mix(in srgb,var(--color-primary) 46%,var(--color-border));--profile-milestone-2:color-mix(in srgb,var(--color-primary) 64%,var(--color-border));--profile-milestone-3:color-mix(in srgb,var(--color-primary) 82%,var(--color-border));--profile-milestone-4:var(--color-primary);--profile-milestone-keyline:transparent;}
     .profile-activity-cell[data-milestone="1"],.profile-activity-week-hit[data-milestone="1"],.profile-activity-tooltip-badge[data-milestone="1"]{--profile-milestone-tone:var(--profile-milestone-1);}
     .profile-activity-cell[data-milestone="2"],.profile-activity-week-hit[data-milestone="2"],.profile-activity-tooltip-badge[data-milestone="2"]{--profile-milestone-tone:var(--profile-milestone-2);}
@@ -1188,7 +1146,7 @@
     .profile-activity-week-hit[data-milestone]:focus-visible{outline-color:var(--profile-milestone-tone);box-shadow:0 0 12px color-mix(in srgb,var(--profile-milestone-tone) 24%,transparent);}
     .profile-activity-tooltip-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
     .profile-activity-tooltip-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .profile-activity-tooltip-badge{flex:0 0 auto;padding:2px 6px;border:1px solid color-mix(in srgb,var(--profile-milestone-tone) 48%,transparent);border-radius:999px;background:color-mix(in srgb,var(--profile-milestone-tone) 13%,transparent);color:var(--profile-milestone-tone);box-shadow:0 0 10px color-mix(in srgb,var(--profile-milestone-tone) 22%,transparent);font-size:9px;font-weight:900;letter-spacing:.04em;}
+    .profile-activity-tooltip-badge{flex:0 0 auto;padding:2px 6px;border:1px solid color-mix(in srgb,var(--profile-milestone-tone) 48%,transparent);border-radius:999px;background:color-mix(in srgb,var(--profile-milestone-tone) 13%,transparent);color:var(--profile-milestone-tone);box-shadow:0 0 10px color-mix(in srgb,var(--profile-milestone-tone) 22%,transparent);font-size:9px;font-weight:700;letter-spacing:.04em;}
     .profile-activity-tooltip-row[data-tone="milestone-1"]{--profile-tooltip-tone:var(--profile-milestone-1);}
     .profile-activity-tooltip-row[data-tone="milestone-2"]{--profile-tooltip-tone:var(--profile-milestone-2);}
     .profile-activity-tooltip-row[data-tone="milestone-3"]{--profile-tooltip-tone:var(--profile-milestone-3);}
@@ -1208,10 +1166,10 @@
     .profile-activity-legend-bar{width:6px;border-radius:2px 2px 1px 1px;background:var(--color-primary);opacity:.82;}
     .profile-activity-legend-bar:nth-child(1){height:3px;}.profile-activity-legend-bar:nth-child(2){height:5px;}.profile-activity-legend-bar:nth-child(3){height:7px;}.profile-activity-legend-bar:nth-child(4){height:9px;}.profile-activity-legend-bar:nth-child(5){height:12px;}
     .profile-activity-legend-divider{width:1px;height:12px;background:var(--color-border);}
-    .profile-activity-legend-badge{padding:3px 5px;border:1px solid color-mix(in srgb,var(--profile-milestone-tone) 54%,transparent);border-radius:999px;background:color-mix(in srgb,var(--profile-milestone-tone) 7%,transparent);color:var(--profile-milestone-tone);font-size:8px;font-weight:850;letter-spacing:.02em;transition:opacity .15s ease,filter .15s ease;}
+    .profile-activity-legend-badge{padding:3px 5px;border:1px solid color-mix(in srgb,var(--profile-milestone-tone) 54%,transparent);border-radius:999px;background:color-mix(in srgb,var(--profile-milestone-tone) 7%,transparent);color:var(--profile-milestone-tone);font-size:8px;font-weight:700;letter-spacing:.02em;transition:opacity .15s ease,filter .15s ease;}
     .profile-activity-legend-badge[data-milestone="1"]{--profile-milestone-tone:var(--profile-milestone-1);}.profile-activity-legend-badge[data-milestone="2"]{--profile-milestone-tone:var(--profile-milestone-2);}.profile-activity-legend-badge[data-milestone="3"]{--profile-milestone-tone:var(--profile-milestone-3);}.profile-activity-legend-badge[data-milestone="4"]{--profile-milestone-tone:var(--profile-milestone-4);}
     .profile-activity-legend[data-milestones-enabled="false"] .profile-activity-legend-badge{opacity:.42;filter:saturate(.55);}
-    .profile-milestone-toggle{display:inline-flex;align-items:center;gap:5px;margin-left:1px;padding:2px 3px 2px 6px;border:1px solid color-mix(in srgb,var(--color-text) 13%,var(--color-border));border-radius:999px;background:color-mix(in srgb,var(--color-surface-glass) 82%,transparent);color:var(--color-muted);font:inherit;font-size:9px;font-weight:750;line-height:1;cursor:pointer;transition:color .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;}
+    .profile-milestone-toggle{display:inline-flex;align-items:center;gap:5px;margin-left:1px;padding:2px 3px 2px 6px;border:1px solid color-mix(in srgb,var(--color-text) 13%,var(--color-border));border-radius:999px;background:color-mix(in srgb,var(--color-surface-glass) 82%,transparent);color:var(--color-muted);font:inherit;font-size:9px;font-weight:700;line-height:1;cursor:pointer;transition:color .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;}
     .profile-milestone-toggle:is(:hover,:focus-visible){color:var(--color-text);border-color:color-mix(in srgb,var(--color-primary) 36%,var(--color-border));background:color-mix(in srgb,var(--color-primary) 8%,var(--color-surface-glass));}
     .profile-milestone-toggle:focus-visible{outline:2px solid color-mix(in srgb,var(--color-primary) 48%,transparent);outline-offset:2px;}
     .profile-milestone-toggle[aria-pressed="true"]{color:var(--color-primary);border-color:color-mix(in srgb,var(--color-primary) 42%,var(--color-border));background:color-mix(in srgb,var(--color-primary) 11%,var(--color-surface-glass));box-shadow:0 0 10px color-mix(in srgb,var(--color-primary) 10%,transparent);}
@@ -1219,30 +1177,30 @@
     .profile-milestone-toggle-track::after{content:"";position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:var(--color-bg);box-shadow:0 1px 3px color-mix(in srgb,var(--color-text) 28%,transparent);transition:transform .15s ease,background .15s ease;}
     .profile-milestone-toggle[aria-pressed="true"] .profile-milestone-toggle-track{background:var(--color-primary);}
     .profile-milestone-toggle[aria-pressed="true"] .profile-milestone-toggle-track::after{transform:translateX(10px);background:var(--color-bg);}
-    @media(max-width:640px){.profile-activity-head{gap:6px;flex-wrap:wrap;font-size:13px;}.profile-activity-head h3{flex:1 0 100%;margin-bottom:2px;}.profile-activity-mode{padding:5px 8px;}.profile-activity-shell{max-width:100%;}}
+    @media(max-width:639px){.profile-activity-head{gap:6px;flex-wrap:wrap;font-size:13px;}.profile-activity-head h3{flex:1 0 100%;margin-bottom:2px;}.profile-activity-mode{padding:5px 8px;}.profile-activity-shell{max-width:100%;}}
 
     .profile-activity-insights{min-height:184px;margin-top:24px;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--color-primary) 18%,var(--color-border));}
-    .profile-activity-insights>h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;font-weight:850;}
+    .profile-activity-insights>h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px;font-weight:700;}
     .profile-activity-insights>h3::before{content:"";width:4px;height:15px;border-radius:999px;background:var(--color-secondary);box-shadow:0 0 12px color-mix(in srgb,var(--color-secondary) 32%,transparent);}
     .profile-activity-insights-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border:1px solid color-mix(in srgb,var(--color-primary) 16%,var(--color-border));border-radius:13px;overflow:hidden;background:color-mix(in srgb,var(--color-surface-glass) 86%,transparent);}
     .profile-activity-insight-kpi{--activity-insight-tone:var(--color-primary);position:relative;min-width:0;padding:12px 10px;}
     .profile-activity-insight-kpi[data-tone="secondary"]{--activity-insight-tone:var(--color-secondary);}.profile-activity-insight-kpi[data-tone="cost"]{--activity-insight-tone:var(--color-cost);}.profile-activity-insight-kpi[data-tone="cta"]{--activity-insight-tone:var(--color-cta);}
     .profile-activity-insight-kpi+.profile-activity-insight-kpi::before{content:"";position:absolute;inset-block:12px;left:0;width:1px;background:var(--color-border);}
-    .profile-activity-insight-kpi dd{margin:0;overflow:hidden;color:var(--activity-insight-tone);font-size:14px;font-weight:850;text-overflow:ellipsis;white-space:nowrap;}.profile-activity-insight-kpi dt{margin-top:3px;color:var(--color-muted);font-size:10px;line-height:1.25;}
+    .profile-activity-insight-kpi dd{margin:0;overflow:hidden;color:var(--activity-insight-tone);font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap;}.profile-activity-insight-kpi dt{margin-top:3px;color:var(--color-muted);font-size:10px;line-height:1.25;}
     .profile-activity-insights-detail{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(320px,1.2fr);gap:12px;margin-top:12px;}
     .profile-activity-insights-coverage{min-height:76px;margin:0;padding:11px 12px;border:1px solid color-mix(in srgb,var(--color-secondary) 17%,var(--color-border));border-radius:11px;background:color-mix(in srgb,var(--color-secondary) 5%,transparent);color:var(--color-muted);font-size:10px;line-height:1.65;white-space:pre-line;}
     .profile-activity-tool-ranking{display:grid;gap:6px;min-height:76px;margin:0;padding:10px 12px;list-style:none;border:1px solid color-mix(in srgb,var(--color-primary) 14%,var(--color-border));border-radius:11px;background:color-mix(in srgb,var(--color-primary) 4%,transparent);}
-    .profile-activity-tool-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;align-items:center;font-size:10px;}.profile-activity-tool-name{overflow:hidden;color:var(--color-text);font-weight:750;text-overflow:ellipsis;white-space:nowrap;}.profile-activity-tool-value{color:var(--color-primary);font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap;}
+    .profile-activity-tool-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;align-items:center;font-size:10px;}.profile-activity-tool-name{overflow:hidden;color:var(--color-text);font-weight:700;text-overflow:ellipsis;white-space:nowrap;}.profile-activity-tool-value{color:var(--color-primary);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;}
     .profile-activity-tool-track{grid-column:1/-1;height:3px;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--color-border) 70%,transparent);}.profile-activity-tool-bar{display:block;width:var(--activity-share,0%);height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--color-secondary),var(--color-primary));box-shadow:0 0 8px color-mix(in srgb,var(--color-primary) 25%,transparent);}
     .activity-insights-message{grid-column:1/-1;align-self:center;margin:0;padding:15px;color:var(--color-muted);font-size:11px;text-align:center;}
     .activity-insights-skeleton{display:block;width:68%;height:14px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--color-border) 62%,transparent),color-mix(in srgb,var(--color-primary) 11%,var(--color-border)),color-mix(in srgb,var(--color-border) 62%,transparent));background-size:200% 100%;animation:token-dashboard-loading-sweep 1.4s ease-in-out infinite;}
 
     .overview-profile-band{display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr);gap:24px;align-items:stretch;min-height:182px;padding:20px 22px 22px;border-color:color-mix(in srgb,var(--color-primary) 18%,var(--color-border));background:linear-gradient(105deg,var(--color-surface-glass),color-mix(in srgb,var(--color-primary) 7%,var(--color-surface-glass)));box-shadow:0 10px 28px color-mix(in srgb,var(--color-primary) 6%,transparent);}
     .overview-profile-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 22px 14px 2px;border:0;border-right:1px solid color-mix(in srgb,var(--color-primary) 16%,var(--color-border));border-radius:0;background:none;box-shadow:none;}
-    .overview-profile-eyebrow{display:flex;align-items:center;gap:7px;color:var(--color-secondary);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}.overview-profile-eyebrow::before{content:"";width:3px;height:14px;border-radius:999px;background:color-mix(in srgb,var(--color-secondary) 72%,var(--color-border));}
-    .overview-profile-copy h2{margin-top:7px;font-size:19px;font-weight:850;letter-spacing:-.025em;line-height:1.15;text-wrap:balance;}
+    .overview-profile-eyebrow{display:flex;align-items:center;gap:7px;color:var(--color-secondary);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}.overview-profile-eyebrow::before{content:"";width:3px;height:14px;border-radius:999px;background:color-mix(in srgb,var(--color-secondary) 72%,var(--color-border));}
+    .overview-profile-copy h2{margin-top:7px;font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.15;text-wrap:balance;}
     .overview-profile-copy p{margin-top:4px;color:var(--color-muted);font-size:12px;line-height:1.4;}
-    .overview-profile-open{display:inline-flex;align-items:center;gap:7px;width:max-content;margin-top:12px;padding:7px 0;border:0;background:transparent;box-shadow:none;color:var(--color-primary);font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:color .16s ease,transform .16s ease;}
+    .overview-profile-open{display:inline-flex;align-items:center;gap:7px;width:max-content;margin-top:12px;padding:7px 0;border:0;background:transparent;box-shadow:none;color:var(--color-primary);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:color .16s ease,transform .16s ease;}
     .overview-profile-open span:last-child{font-size:16px;line-height:1;transition:transform .16s ease;}
     .overview-profile-open:is(:hover,:focus-visible){color:color-mix(in srgb,var(--color-primary) 76%,var(--color-secondary));transform:translateX(1px);}.overview-profile-open:is(:hover,:focus-visible) span:last-child{transform:translateX(3px);}
     .overview-profile-open:active{transform:translateX(0);}.overview-profile-open:focus-visible{outline:2px solid color-mix(in srgb,var(--color-primary) 46%,transparent);outline-offset:3px;border-radius:4px;}
@@ -1254,11 +1212,11 @@
     .overview-profile-unavailable{color:var(--color-muted);font-size:12px;}
     .overview-profile-metrics{display:flex;align-items:baseline;gap:26px;margin-bottom:14px;}
     .overview-profile-metrics>div{--overview-profile-tone:var(--color-primary);display:flex;align-items:baseline;gap:7px;}.overview-profile-metrics>div[data-tone="cost"]{--overview-profile-tone:var(--color-cost);}.overview-profile-metrics>div[data-tone="cta"]{--overview-profile-tone:var(--color-cta);}
-    .overview-profile-metrics dd{margin:0;color:var(--overview-profile-tone);font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}.overview-profile-metrics dt{color:var(--color-muted);font-size:12px;font-weight:650;white-space:nowrap;}
+    .overview-profile-metrics dd{margin:0;color:var(--overview-profile-tone);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}.overview-profile-metrics dt{color:var(--color-muted);font-size:12px;font-weight:650;white-space:nowrap;}
     .overview-profile-heat-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;color:var(--color-muted);font-size:12px;}
-    .overview-profile-heat-head>span{margin-right:auto;color:var(--color-text);font-weight:750;}
+    .overview-profile-heat-head>span{margin-right:auto;color:var(--color-text);font-weight:700;}
     .overview-profile-modes{display:flex;align-items:center;gap:4px;}
-    .overview-profile-mode{padding:6px 10px;font-size:12px;font-weight:750;}
+    .overview-profile-mode{padding:6px 10px;font-size:12px;font-weight:700;}
     .overview-profile-scroll{--overview-profile-interactive-aura-reserve:16px;--profile-edge-safety-gutter:8px;overflow-x:auto;padding-block:2px 4px;padding-inline:0 calc(var(--overview-profile-interactive-aura-reserve) + var(--profile-edge-safety-gutter));}
     .overview-profile-grid-wrap{position:relative;min-width:595px;}
     .overview-profile-grid{display:grid;grid-auto-flow:column;grid-template-columns:repeat(52,minmax(8px,1fr));grid-template-rows:repeat(7,minmax(8px,1fr));gap:3.5px;width:100%;}
@@ -1274,11 +1232,11 @@
     .overview-activity-insights{background:transparent;min-height:56px;margin-top:12px;color:var(--color-text);}
     .overview-activity-insights-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-top:1px solid color-mix(in srgb,var(--color-primary) 15%,var(--color-border));}
     .overview-activity-insight-kpi{--overview-insight-tone:var(--color-primary);position:relative;min-width:0;padding:10px 10px 2px;}.overview-activity-insight-kpi[data-tone="secondary"]{--overview-insight-tone:var(--color-secondary);}.overview-activity-insight-kpi[data-tone="cost"]{--overview-insight-tone:var(--color-cost);}.overview-activity-insight-kpi[data-tone="cta"]{--overview-insight-tone:var(--color-cta);}.overview-activity-insight-kpi+.overview-activity-insight-kpi::before{content:"";position:absolute;left:0;top:10px;bottom:2px;width:1px;background:var(--color-border);}
-    .overview-activity-insight-kpi dd{margin:0;overflow:hidden;color:var(--overview-insight-tone);font-size:15px;font-weight:850;text-overflow:ellipsis;white-space:nowrap;}.overview-activity-insight-kpi dt{margin-top:2px;color:var(--color-muted);font-size:10px;line-height:1.25;}
+    .overview-activity-insight-kpi dd{margin:0;overflow:hidden;color:var(--overview-insight-tone);font-size:15px;font-weight:700;text-overflow:ellipsis;white-space:nowrap;}.overview-activity-insight-kpi dt{margin-top:2px;color:var(--color-muted);font-size:10px;line-height:1.25;}
     .overview-activity-insights-state{margin:0;padding:10px 10px 0;border-top:1px solid color-mix(in srgb,var(--color-primary) 15%,var(--color-border));color:var(--color-muted);font-size:10px;line-height:1.4;}
     .overview-activity-insights[data-state="ready"] .overview-activity-insights-state{padding-top:3px;border-top:0;}.overview-activity-insights[data-state="ready"] .overview-activity-insights-values{display:grid;}.overview-activity-insights:not([data-state="ready"]) .overview-activity-insights-values{display:none;}
     @media(max-width:800px){.overview-profile-band{grid-template-columns:1fr;gap:16px;}.overview-profile-copy{min-height:0;padding:2px 0 14px;border-right:0;border-bottom:1px solid color-mix(in srgb,var(--color-primary) 16%,var(--color-border));}.overview-profile-metrics{flex-wrap:wrap;}.overview-profile-heat-head{align-items:flex-start;flex-wrap:wrap;}.overview-profile-modes{margin-left:auto;}}
-    @media(max-width:768px){.profile-activity-insights-kpis,.overview-activity-insights-values{grid-template-columns:repeat(2,minmax(0,1fr));}.profile-activity-insight-kpi:nth-child(3)::before,.overview-activity-insight-kpi:nth-child(3)::before{display:none;}.profile-activity-insights-detail{grid-template-columns:minmax(0,1fr);}}
+    @media(max-width:767px){.profile-activity-insights-kpis,.overview-activity-insights-values{grid-template-columns:repeat(2,minmax(0,1fr));}.profile-activity-insight-kpi:nth-child(3)::before,.overview-activity-insight-kpi:nth-child(3)::before{display:none;}.profile-activity-insights-detail{grid-template-columns:minmax(0,1fr);}}
     @media(max-width:520px){.overview-profile-band{padding:14px;}.overview-profile-copy h2{font-size:20px;}.overview-profile-metrics{gap:14px 20px;}}
     @media(prefers-reduced-motion:reduce){.token-dashboard-loading-placeholder:has(> .token-dashboard-loading-label)::after,.overview-profile-skeleton-metrics i,.overview-profile-skeleton-grid,.activity-insights-skeleton{animation:none;}.overview-profile-cell{transform:none!important;}.overview-profile-open,.overview-profile-open span:last-child{transition:none;}}
 
@@ -1287,9 +1245,9 @@
       min-height: 62vh;
       resize: vertical;
       border: 1px solid var(--color-border);
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.96);
-      color: #E2E8F0;
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
       padding: 16px;
       line-height: 1.55;
       tab-size: 2;
@@ -1300,7 +1258,7 @@
     .pricing-editor:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 4px rgba(30,64,175,0.1);
+      box-shadow: var(--focus-ring);
     }
 
     html.dark {
@@ -1332,6 +1290,9 @@
       --datepickr-summary-border: color-mix(in srgb, var(--color-border) 84%, transparent);
       --datepickr-summary-fg: var(--color-text);
       --datepickr-range-join-size: 5px;
+      --color-error: #F87171;
+      --color-success: #4ADE80;
+      --color-warning: #FBBF24;
       --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
       --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
       --shadow-lg: 0 16px 44px rgba(0,0,0,0.5);
@@ -1343,80 +1304,22 @@
                   var(--color-bg);
     }
 
-    html.dark .surface {
-      background: rgba(30, 41, 59, 0.9);
-      border-color: #334155;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-    }
-
-    html.dark .surface:hover {
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
-    }
-
-    html.dark .ui-input {
-      background: #1E293B;
-      border-color: #475569;
+    /* Dark-mode chrome reads from the tokens the dark palette already sets, so
+       the card, the controls and the theme accents cannot drift apart. */
+    html.dark select option,
+    html.dark .style-select option {
+      background-color: var(--color-surface);
       color: var(--color-text);
-    }
-
-    html.dark .ui-input:hover {
-      border-color: rgba(96,165,250,0.4);
-    }
-
-    html.dark .ui-input:focus {
-      border-color: #60A5FA;
-      box-shadow: 0 0 0 4px rgba(96,165,250,0.15), 0 1px 3px rgba(0,0,0,0.3);
-    }
-
-    html.dark select option {
-      background: #1E293B;
-      color: #E2E8F0;
-    }
-
-    html.dark .btn-primary {
-      background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
-      box-shadow: 0 10px 24px rgba(37,99,235,0.35), 0 4px 8px rgba(37,99,235,0.2);
-    }
-
-    html.dark .btn-primary:hover {
-      box-shadow: 0 14px 28px rgba(37,99,235,0.4), 0 6px 12px rgba(37,99,235,0.25);
-    }
-
-    html.dark .btn-ghost {
-      background: rgba(148,163,184,0.08);
-      color: var(--color-text);
-      border-color: #475569;
-    }
-
-    html.dark .btn-ghost:hover {
-      background: rgba(148,163,184,0.15);
-      border-color: rgba(96,165,250,0.4);
     }
 
     html.dark .tab-btn {
-      border-color: #475569;
-      color: #CBD5E1;
+      border-color: var(--color-border);
+      color: var(--color-muted);
     }
 
     html.dark .tab-btn:hover {
-      border-color: rgba(96,165,250,0.5);
-      background: rgba(96,165,250,0.08);
-    }
-
-    html.dark .tab-btn[aria-selected="true"] {
-      background: linear-gradient(135deg, rgba(96,165,250,0.15) 0%, rgba(59,130,246,0.1) 100%);
-      border-color: #60A5FA;
-      color: #60A5FA;
-      box-shadow: 0 4px 12px rgba(96,165,250,0.2);
-    }
-
-    html.dark .tab-btn[aria-selected="true"]::after {
-      background: #60A5FA;
-    }
-
-    html.dark .style-select option {
-      background: #1E293B;
-      color: var(--color-text);
+      border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     }
     /* Servers tab (per-server stats) */
     .servers-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 13px 20px; margin-bottom: 16px; font-size: 13px; color: var(--color-muted); }
@@ -1426,10 +1329,10 @@
     .servers-dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--color-border); }
     .servers-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
     .servers-card { padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 14px; }
-    .servers-card.dead { border-color: rgba(217,72,72,0.45); }
+    .servers-card.dead { border-color: color-mix(in srgb, var(--color-error) 45%, transparent); }
     .servers-card-head { display: flex; align-items: flex-start; gap: 10px; }
     .servers-card-head .server-health-dot { margin-top: 5px; flex: 0 0 auto; }
-    .servers-merge-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb,#2F9E5B 30%,var(--color-border)); border-radius: 10px; background: color-mix(in srgb,#2F9E5B 7%,transparent); color: var(--color-text); font-size: 11px; font-weight: 650; }
+    .servers-merge-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; padding: 8px 10px; border: 1px solid color-mix(in srgb,var(--color-success) 30%,var(--color-border)); border-radius: var(--radius-sm); background: color-mix(in srgb,var(--color-success) 7%,transparent); color: var(--color-text); font-size: 11px; font-weight: 650; }
     .servers-routes { display: grid; gap: 3px; margin: 6px 0 0; padding: 7px 0 0; border-top: 1px solid color-mix(in srgb,var(--color-border) 70%,transparent); }
     .servers-route { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .servers-route .server-health-dot { flex: 0 0 auto; width: 7px; height: 7px; }
@@ -1441,21 +1344,18 @@
     .servers-host { font-size: 12px; color: var(--color-muted); margin-top: 2px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .servers-when { margin-left: auto; text-align: right; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
     .servers-when .mono { font-weight: 600; }
-    .servers-when .bad { color: #D94848; font-weight: 600; }
+    .servers-when .bad { color: var(--color-error); font-weight: 600; }
     .servers-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .servers-kpi { border: 1px solid var(--color-border); border-radius: 12px; padding: 10px 12px; background: color-mix(in srgb, var(--color-text) 2%, transparent); }
-    .servers-kpi .k { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-label); }
-    .servers-kpi .v { font-family: var(--font-mono); font-weight: 700; font-size: 16px; margin-top: 3px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .servers-kpi { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; background: color-mix(in srgb, var(--color-text) 2%, transparent); }
+    .servers-kpi .k { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-label); }
+    .servers-kpi .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 16px; margin-top: 3px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .servers-kpi .v.cost { color: var(--color-cost); }
     .servers-delta { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; font-family: var(--font-sans); }
     /* Same semantics as the Overview KPI deltas: up is red, down is green, and the
        dark theme gets the lighter pair. The old amber/green predated that rework. */
-    .servers-delta.up { color: #B42318; background: color-mix(in srgb, #DC2626 10%, transparent); }
-    .servers-delta.down { color: #15803D; background: color-mix(in srgb, #16A34A 10%, transparent); }
-    html.dark .servers-delta.up { color: #F87171; }
-    html.dark .servers-delta.down { color: #4ADE80; }
-    .servers-stale-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #B42318; border: 1px solid color-mix(in srgb, #DC2626 40%, transparent); border-radius: 6px; padding: 1px 6px; font-family: var(--font-sans); }
-    html.dark .servers-stale-tag { color: #F87171; border-color: color-mix(in srgb, #F87171 40%, transparent); }
+    .servers-delta.up { color: var(--color-error); background: color-mix(in srgb, var(--color-error) 10%, transparent); }
+    .servers-delta.down { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 10%, transparent); }
+    .servers-stale-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-error); border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent); border-radius: var(--radius-sm); padding: 1px 6px; font-family: var(--font-sans); }
     .servers-share-row { display: grid; grid-template-columns: 100px 1fr 52px; align-items: center; gap: 10px; font-size: 12px; color: var(--color-muted); }
     .servers-share-row + .servers-share-row { margin-top: 6px; }
     .servers-bar-track { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--color-text) 8%, transparent); overflow: hidden; }
@@ -1471,24 +1371,20 @@
     .servers-meta b { color: var(--color-text); font-family: var(--font-mono); }
     .servers-quota-link { color: var(--color-primary); cursor: pointer; font-weight: 600; background: none; border: 0; padding: 0; font: inherit; }
     .servers-quota-link:hover { text-decoration: underline; }
-    .servers-src-errors { display: flex; gap: 4px; align-items: baseline; font-size: 12px; color: #B45309; }
-    html.dark .servers-src-errors { color: #FBBF24; }
-    .servers-dead-note { font-size: 13px; color: #B42318; font-weight: 600; }
-    html.dark .servers-dead-note { color: #F87171; }
+    .servers-src-errors { display: flex; gap: 4px; align-items: baseline; font-size: 12px; color: var(--color-warning); }
+    .servers-dead-note { font-size: 13px; color: var(--color-error); font-weight: 600; }
     #serverCountChip { color: var(--color-muted); }
-    #serverCountChip.has-failures { color: #B42318; }
-    html.dark #serverCountChip.has-failures { color: #F87171; }
+    #serverCountChip.has-failures { color: var(--color-error); }
     .servers-table-wrap { overflow-x: auto; }
     .servers-compare { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 760px; }
-    .servers-compare th, .servers-compare td { padding: 8px 14px; text-align: right; white-space: nowrap; }
-    .servers-compare th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-label); border-bottom: 1px solid var(--color-border); }
+    .servers-compare th, .servers-compare td { padding: var(--table-cell-pad); text-align: right; white-space: nowrap; }
+    .servers-compare th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-label); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 1; background: var(--color-field); }
     .servers-compare th:first-child, .servers-compare td:first-child { text-align: left; }
     .servers-compare td { font-family: var(--font-mono); font-size: 12px; }
     .servers-compare td.row-label { font-family: inherit; color: var(--color-muted); font-weight: 600; }
-    .servers-compare td .st, .servers-strip .st { color: #B42318; font-size: 9px; vertical-align: super; margin-left: 2px; cursor: help; font-family: var(--font-sans); }
-    html.dark .servers-compare td .st, html.dark .servers-strip .st { color: #F87171; }
+    .servers-compare td .st, .servers-strip .st { color: var(--color-error); font-size: 9px; vertical-align: super; margin-left: 2px; cursor: help; font-family: var(--font-sans); }
     .servers-compare th.combined, .servers-compare td.combined { background: color-mix(in srgb, var(--color-primary) 5%, transparent); }
-    .servers-compare th.combined { color: var(--color-primary); }
+    .servers-compare th.combined { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 5%, var(--color-field)); }
     .servers-footnote { font-size: 11.5px; color: var(--color-muted); padding: 10px 14px 4px; }
     /* Collapsible session panels (Sessions tab) */
     .session-panel { display: block; }
@@ -1498,8 +1394,7 @@
       padding: 6px 8px; min-height: 44px; margin: -8px; border-radius: 8px;
     }
     .session-panel-summary::-webkit-details-marker { display: none; }
-    .session-panel-summary:hover { background: rgba(226,232,240,0.35); }
-    html.dark .session-panel-summary:hover { background: rgba(148,163,184,0.07); }
+    .session-panel-summary:hover { background: color-mix(in srgb, var(--color-text) 5%, transparent); }
     .session-panel-summary h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
     .session-panel-count {
       font-family: var(--font-mono);
@@ -1510,16 +1405,12 @@
     .session-panel-toggle { cursor: default; }
     .session-panel-kpis { margin-left: auto; display: inline-flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: flex-end; }
     .session-panel-kpi { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; white-space: nowrap; }
-    .session-panel-kpi-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-label); }
-    .session-panel-kpi-value { font-weight: 800; font-size: 13px; }
+    .session-panel-kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-label); }
+    .session-panel-kpi-value { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; }
     .session-panel-chev { color: var(--color-muted); font-size: 13px; flex: 0 0 auto; }
     .session-panel-body { padding-top: 8px; }
     /* Theme-specific overrides live in /static/themes.css. */
 
-    html.dark .heatmap-cell { border-color: rgba(71,85,105,0.4); }
-    html.dark .heatmap-year-cell { border-color: rgba(71,85,105,0.3); }
-    html.dark .calendar-day { border-color: rgba(71,85,105,0.4); }
-    html.dark .pricing-editor { background: rgba(2, 6, 23, 0.98); }
     html.dark .text-slate-800 { color: #E2E8F0; }
     html.dark .text-slate-700 { color: #CBD5E1; }
     html.dark .text-slate-600 { color: #94A3B8; }
@@ -1725,16 +1616,12 @@
     .update-badge {
       font-size: 11px; font-weight: 700; cursor: pointer;
       padding: 3px 10px; border-radius: 999px;
-      color: #1E40AF; background: rgba(30, 64, 175, 0.08);
-      border: 1px solid rgba(30, 64, 175, 0.35);
-    }
-    html.dark .update-badge {
-      color: #93C5FD; background: rgba(147, 197, 253, 0.10);
-      border-color: rgba(147, 197, 253, 0.35);
+      color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
     }
     .update-enable-link {
       width: 100%; text-align: left; font-size: 12px; font-weight: 600; cursor: pointer;
-      padding: 8px 12px; border-radius: 10px;
+      padding: 8px 12px; border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--color-text) 5%, transparent);
       border: 1px solid transparent;
       color: var(--color-label); text-decoration: none;
@@ -1745,16 +1632,15 @@
          opens leftward toward the page center instead of clipping at the viewport edge. */
       position: absolute; z-index: 60; top: calc(100% + 6px); right: 0;
       min-width: 280px; max-width: min(330px, calc(100vw - 32px));
-      padding: 14px; border-radius: 14px;
+      padding: 14px; border-radius: var(--radius-lg);
       /* Painted from --color-surface-glass like the viewport tooltips: every
-         theme overrides that token, and --color-text is only readable on it
-         (--color-surface is not a defined token; never depend on it). */
+         theme overrides that token, and --color-text is only readable on it. */
       background: color-mix(in srgb, var(--color-surface-glass) 96%, var(--color-bg));
       border: 1px solid var(--color-border, #d0d7de);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       color: var(--color-muted);
     }
-    @media (max-width: 640px) {
+    @media (max-width: 639px) {
       /* Single-column layout: the pill sits near the left edge, so open rightward. */
       .update-popover { right: auto; left: 0; }
     }
@@ -1765,7 +1651,7 @@
        overrides of it apply unchanged. Flat rows only — no dividers, no chrome. */
     .up-head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
     .up-head-ic {
-      flex: none; width: 28px; height: 28px; border-radius: 9px;
+      flex: none; width: 28px; height: 28px; border-radius: var(--radius-sm);
       display: grid; place-items: center;
       color: var(--color-primary, #1E40AF);
       background: color-mix(in srgb, var(--color-primary, #1E40AF) 12%, transparent);
@@ -1774,7 +1660,7 @@
     .up-sub { font-size: 12px; color: var(--color-muted); line-height: 1.3; }
     .update-apply-btn {
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; min-height: 38px; border-radius: 10px; font-size: 13px;
+      width: 100%; min-height: 38px; border-radius: var(--radius-sm); font-size: 13px;
       margin-bottom: 10px;
     }
     .update-apply-btn svg { flex: none; }
@@ -1782,7 +1668,7 @@
     .update-enroll-row p { margin: 0 0 6px; }
     .update-pair-input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.08em; }
     .update-job {
-      margin-bottom: 10px; padding: 10px 12px; border-radius: 10px;
+      margin-bottom: 10px; padding: 10px 12px; border-radius: var(--radius-sm);
       border: 1px solid transparent;
       background: color-mix(in srgb, var(--color-text) 4%, transparent);
     }
@@ -1800,24 +1686,14 @@
       color: color-mix(in srgb, var(--color-primary, #60A5FA) 70%, var(--color-text));
     }
     .update-job[data-state="failed"] {
-      background: rgba(217, 72, 72, 0.07);
-      border-color: rgba(217, 72, 72, 0.35);
-      color: #C93636;
-    }
-    html.dark .update-job[data-state="failed"] {
-      background: rgba(252, 165, 165, 0.08);
-      border-color: rgba(252, 165, 165, 0.28);
-      color: #FCA5A5;
+      background: color-mix(in srgb, var(--color-error) 8%, transparent);
+      border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
+      color: var(--color-error);
     }
     .update-job[data-state="done"] {
-      background: rgba(47, 158, 91, 0.08);
-      border-color: rgba(47, 158, 91, 0.35);
-      color: #267C4A;
-    }
-    html.dark .update-job[data-state="done"] {
-      background: rgba(110, 231, 183, 0.08);
-      border-color: rgba(110, 231, 183, 0.26);
-      color: #6EE7B7;
+      background: color-mix(in srgb, var(--color-success) 8%, transparent);
+      border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+      color: var(--color-success);
     }
     /* Flat phase stepper: one line per journal phase, states as dots — the
        updater's real progress, no invented percentages, no per-step spinners. */
@@ -1827,8 +1703,7 @@
       flex: none; width: 14px; height: 14px; border-radius: 50%;
       display: grid; place-items: center;
     }
-    .up-phase[data-s="done"] .up-dot { background: rgba(47, 158, 91, 0.15); color: #267C4A; }
-    html.dark .up-phase[data-s="done"] .up-dot { color: #6EE7B7; }
+    .up-phase[data-s="done"] .up-dot { background: color-mix(in srgb, var(--color-success) 15%, transparent); color: var(--color-success); }
     .up-phase[data-s="now"] { color: var(--color-text); font-weight: 600; }
     .up-phase[data-s="now"] .up-dot {
       background: color-mix(in srgb, var(--color-primary, #1E40AF) 15%, transparent);
@@ -1841,7 +1716,7 @@
     .up-term-label { display: block; font-size: 11px; color: var(--color-label); margin-bottom: 5px; }
     .update-cmd-row { display: flex; align-items: center; gap: 8px; }
     .update-cmd-row code {
-      flex: 1; padding: 5px 9px; border-radius: 7px; font-size: 11.5px;
+      flex: 1; padding: 5px 9px; border-radius: var(--radius-sm); font-size: 11.5px;
       background: color-mix(in srgb, var(--color-text) 6%, transparent); color: var(--color-label);
     }
     .update-copy-btn { min-height: 26px; padding: 2px 9px; font-size: 11.5px; }
@@ -1920,14 +1795,14 @@
       margin: 0 0 5px;
       color: var(--color-primary);
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
     .release-notes-title {
       margin: 0;
       font-size: 24px;
-      font-weight: 850;
+      font-weight: 700;
       letter-spacing: -0.025em;
     }
     .release-notes-intro {
@@ -1943,7 +1818,7 @@
       height: 34px;
       place-items: center;
       border: 1px solid var(--color-border);
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--color-bg) 86%, transparent);
       color: var(--color-muted);
       cursor: pointer;
@@ -1988,7 +1863,7 @@
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 52%, var(--color-border));
     }
     .release-notes-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    .release-notes-number { font-size: 15px; font-weight: 800; }
+    .release-notes-number { font-size: 15px; font-weight: 700; }
     .release-notes-date { color: var(--color-label); font-size: 10px; white-space: nowrap; }
     .release-notes-section { margin-top: 14px; }
     .release-notes-section-label {
@@ -1998,7 +1873,7 @@
       margin-bottom: 5px;
       color: var(--color-primary);
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       letter-spacing: 0.09em;
       text-transform: uppercase;
     }
@@ -2023,7 +1898,7 @@
       gap: 6px;
       color: var(--color-primary);
       font-size: 11px;
-      font-weight: 750;
+      font-weight: 700;
       text-decoration: none;
     }
     .release-notes-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -2050,13 +1925,13 @@
        Week/Month/Year switcher past the viewport edge behind overflow-x:hidden. */
     .usage-report-shell { max-width: 1180px; width: 100%; margin: 0 auto; }
     .usage-report-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
-    .usage-report-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+    .usage-report-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
     .usage-report-sub { color: var(--color-muted); font-size: 13px; margin-top: 4px; }
     .usage-report-inprogress { color: var(--color-cta); font-weight: 700; font-size: 12px; margin-left: 8px; }
     .usage-report-controls { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     /* :not([hidden]) because the class must not out-specify the preflight rule that
        backs every `el.hidden = true` in this tab. */
-    .usage-report-controls label:not([hidden]) { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
+    .usage-report-controls label:not([hidden]) { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
     .usage-report-seg { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--color-border); border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 5%, transparent); }
     .usage-report-seg button { border: 0; background: transparent; border-radius: 9px; padding: 6px 14px; font-size: 12px; font-weight: 700; color: var(--color-muted); cursor: pointer; transition: background var(--t-fast) ease, color var(--t-fast) ease; }
     .usage-report-seg button:hover { color: var(--color-text); }
@@ -2068,26 +1943,22 @@
     /* Painted from --color-surface-glass, the token every theme overrides, the way
        .settings-panel is: a literal here would leave the report the only slate-blue
        stack on the seventeen themes and both modes. */
-    .usage-report-panel { background: color-mix(in srgb, var(--color-surface-glass) 97%, var(--color-bg)); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 18px 20px; }
+    .usage-report-panel { background: color-mix(in srgb, var(--color-surface-glass) 97%, var(--color-bg)); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 18px 20px; }
     .usage-report-panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .usage-report-panel-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--color-label); }
+    .usage-report-panel-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--color-label); }
     .usage-report-spacer { flex: 1; }
     .usage-report-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 24px; }
-    @media (max-width: 640px) { .usage-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } }
-    .usage-report-kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
-    .usage-report-kpi-value { font-size: clamp(20px, 2.2vw, 27px); font-weight: 800; margin-top: 6px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    @media (max-width: 639px) { .usage-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; } }
+    .usage-report-kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--color-label); }
+    .usage-report-kpi-value { font-size: clamp(20px, 2.2vw, 27px); font-variant-numeric: tabular-nums; font-weight: 700; margin-top: 6px; letter-spacing: -.02em; overflow-wrap: anywhere; }
     .usage-report-kpi-sub { font-size: 12px; color: var(--color-muted); margin-top: 4px; }
-    .usage-report-delta-up { color: #16A34A; font-weight: 800; }
-    .usage-report-delta-down { color: #DC2626; font-weight: 800; }
-    html.dark .usage-report-delta-up { color: #4ADE80; }
-    html.dark .usage-report-delta-down { color: #F87171; }
+    .usage-report-delta-up { color: var(--color-success); font-weight: 700; }
+    .usage-report-delta-down { color: var(--color-error); font-weight: 700; }
     #tokenCompositionBar { background: color-mix(in srgb, var(--color-text) 10%, transparent); }
     .comp-chip { background: color-mix(in srgb, var(--color-text) 5%, transparent); border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent); }
     .kpi-delta { color: var(--color-muted); }
-    .kpi-delta.is-up { color: #DC2626; }
-    .kpi-delta.is-down { color: #16A34A; }
-    html.dark .kpi-delta.is-up { color: #F87171; }
-    html.dark .kpi-delta.is-down { color: #4ADE80; }
+    .kpi-delta.is-up { color: var(--color-error); }
+    .kpi-delta.is-down { color: var(--color-success); }
     .usage-report-banner { margin-top: 14px; border: 1px solid var(--color-cta); border-radius: 12px; padding: 10px 14px; background: color-mix(in srgb, var(--color-cta) 12%, transparent); font-size: 13px; line-height: 1.5; }
     .usage-report-notice { color: var(--color-muted); font-size: 13px; margin: 0; }
     /* Day maps. The month grid takes the Stats page's presentation: fixed 24px
@@ -2113,11 +1984,11 @@
     /* Podium: the three headline winners, each with the figure that ranks it. */
     .usage-report-podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .usage-report-tile { border: 1px solid var(--color-border); border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--color-primary) 3%, transparent); }
-    .usage-report-tile-kind { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
-    .usage-report-tile-name { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; margin-top: 6px; min-width: 0; }
+    .usage-report-tile-kind { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
+    .usage-report-tile-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin-top: 6px; min-width: 0; }
     .usage-report-tile-name span, .usage-report-tile-name .tool-identity { min-width: 0; }
     .usage-report-tile-name-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .usage-report-tile-value { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .usage-report-tile-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
     .usage-report-tile-value .usage-report-inline-share { font-size: 13px; font-weight: 700; color: var(--color-muted); margin-left: 4px; }
     .usage-report-tile-sub { font-size: 12px; color: var(--color-muted); margin-top: 2px; }
     .usage-report-note { color: var(--color-muted); font-size: 12px; line-height: 1.5; margin-top: 10px; }
@@ -2133,7 +2004,7 @@
     .usage-report-hbar-ax { display: flex; justify-content: space-between; font-size: 10px; color: var(--color-muted); margin-top: 4px; }
     .usage-report-statline { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--color-border); }
     .usage-report-statline .k { color: var(--color-muted); font-size: 12px; }
-    .usage-report-statline .v { margin-left: auto; font-weight: 800; }
+    .usage-report-statline .v { margin-left: auto; font-weight: 700; }
     .usage-report-wk-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 92px; align-items: center; gap: 8px; margin: 5px 0; }
     .usage-report-wk-row .n { font-size: 12px; color: var(--color-label); font-weight: 700; }
     .usage-report-wk-row.is-peak .n { color: var(--color-primary); }
@@ -2168,11 +2039,15 @@
     }
     .speed-table-wrap { overflow-x: auto; min-width: 0; }
     .speed-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .speed-table th, .speed-table td { padding: 8px 10px; text-align: right; white-space: nowrap; }
-    .speed-table th { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-label); border-bottom: 1px solid var(--color-border); font-weight: 800; }
+    .speed-table th, .speed-table td { padding: var(--table-cell-pad); text-align: right; white-space: nowrap; }
+    .speed-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-label); border-bottom: 1px solid var(--color-border); font-weight: 600; position: sticky; top: 0; z-index: 1; background: var(--color-field); }
     .speed-table th:first-child, .speed-table td:first-child { text-align: left; }
     .speed-table th.is-sortable { cursor: pointer; }
     .speed-table th.is-sortable:hover { color: var(--color-text); }
+    /* Zebra first, hover after: same specificity, so the later hover wins. */
+    .speed-table tbody tr:nth-child(even),
+    .usage-report-agents tbody tr:nth-child(even),
+    .servers-compare tbody tr:nth-child(even) { background: var(--color-row-zebra); }
     .speed-table tbody tr:hover { background: color-mix(in srgb, var(--color-secondary) 7%, transparent); }
     .speed-table tbody tr.is-selected { background: color-mix(in srgb, var(--color-primary) 9%, transparent); }
     .speed-table td.speed-unmeasured { color: var(--color-muted); }
@@ -2207,7 +2082,7 @@
     .speed-xhair { stroke: var(--color-muted); stroke-width: 1; }
     .speed-end-label { fill: var(--color-muted); font-size: 11.5px; font-weight: 600; }
     .speed-empty { fill: var(--color-muted); font-size: 13px; }
-    .speed-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 200px; max-width: 300px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-bg); color: var(--color-text); box-shadow: 0 10px 28px #0003; font-size: 12px; line-height: 1.45; }
+    .speed-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 200px; max-width: 300px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-surface-glass) 96%, var(--color-bg)); color: var(--color-text); box-shadow: var(--shadow-md); font-size: 12px; line-height: 1.45; }
     .speed-tip-title { margin-bottom: 5px; font-size: 11.5px; font-weight: 700; color: var(--color-label); }
     .speed-tip-row { display: flex; align-items: center; gap: 7px; }
     .speed-tip-row .speed-tip-value { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -2254,7 +2129,7 @@
     .speed-par { margin-left: 5px; font-size: 11.5px; font-weight: 600; color: var(--color-muted); }
     .speed-bar { display: inline-block; width: 56px; height: 5px; margin-left: 8px; vertical-align: middle; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--color-border) 55%, transparent); }
     .speed-bar i { display: block; height: 100%; border-radius: 999px; background: var(--color-muted); }
-    .speed-select { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
+    .speed-select { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
     @media (max-width: 720px) {
       .speed-head-ctl { margin-left: 0; }
       .speed-hide-sm, .speed-bar { display: none; }
@@ -2272,14 +2147,14 @@
     .session-speed-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
     .session-speed { width: 100%; border-collapse: collapse; font-size: 12px; }
     .session-speed th, .session-speed td { padding: 6px 8px; text-align: right; white-space: nowrap; }
-    .session-speed th { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-label); border-bottom: 1px solid var(--color-border); font-weight: 800; position: sticky; top: 0; background: var(--color-surface); }
+    .session-speed th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-label); border-bottom: 1px solid var(--color-border); font-weight: 600; position: sticky; top: 0; z-index: 1; background: var(--color-field); }
     .session-speed th:first-child, .session-speed td:first-child { text-align: left; }
     .session-speed td.speed-unmeasured { color: var(--color-muted); }
 
     .usage-report-agents-wrap { overflow-x: auto; min-width: 0; }
     .usage-report-agents { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .usage-report-agents th, .usage-report-agents td { padding: 8px 10px; text-align: right; white-space: nowrap; }
-    .usage-report-agents th { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-label); border-bottom: 1px solid var(--color-border); font-weight: 800; }
+    .usage-report-agents th, .usage-report-agents td { padding: var(--table-cell-pad); text-align: right; white-space: nowrap; }
+    .usage-report-agents th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-label); border-bottom: 1px solid var(--color-border); font-weight: 600; position: sticky; top: 0; z-index: 1; background: var(--color-field); }
     .usage-report-agents th:first-child, .usage-report-agents td:first-child { text-align: left; }
     .usage-report-agents tbody tr { transition: background-color .12s ease; }
     .usage-report-agents tbody tr:hover { background: color-mix(in srgb, var(--color-secondary) 7%, transparent); }
@@ -2295,25 +2170,21 @@
     /* Share cards. Each tier shows both PNGs side by side because every export
        writes both, whichever theme this app is currently wearing. */
     .usage-report-share-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 16px; }
-    .usage-report-share-ctl label { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
+    .usage-report-share-ctl label { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--color-label); }
     .usage-report-share-ctl .ui-input { min-height: 34px; padding: 5px 9px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; width: 150px; }
     .usage-report-cost { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--color-muted); text-transform: none; letter-spacing: 0; cursor: pointer; }
     .usage-report-cost input { width: 16px; height: 16px; accent-color: var(--color-primary); }
-    .usage-report-tier-group { border-left: 3px solid #15803D; padding-left: 14px; min-width: 0; }
-    .usage-report-tier-group.is-amber { border-left-color: #B45309; }
-    html.dark .usage-report-tier-group { border-left-color: #4ADE80; }
-    html.dark .usage-report-tier-group.is-amber { border-left-color: #FBBF24; }
-    .usage-report-tier-h { font-size: 13px; font-weight: 800; margin: 0 0 2px; }
+    .usage-report-tier-group { border-left: 3px solid var(--color-success); padding-left: 14px; min-width: 0; }
+    .usage-report-tier-group.is-amber { border-left-color: var(--color-warning); }
+    .usage-report-tier-h { font-size: 13px; font-weight: 700; margin: 0 0 2px; }
     .usage-report-tier-p { font-size: 12px; color: var(--color-muted); margin: 0 0 10px; max-width: 62ch; }
-    .usage-report-cards { display: grid; grid-template-columns: repeat(auto-fill, 169px); gap: 14px; }
+    .usage-report-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(169px, 1fr)); gap: 14px; }
     .usage-report-cardbox { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     .usage-report-cardbox canvas { display: block; width: 169px; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--color-border); }
     .usage-report-cardcap { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--color-muted); }
-    .usage-report-tierchip { font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; }
-    .usage-report-tier-green { color: #15803D; background: color-mix(in srgb, #15803D 16%, transparent); }
-    .usage-report-tier-amber { color: #B45309; background: color-mix(in srgb, #B45309 18%, transparent); }
-    html.dark .usage-report-tier-green { color: #4ADE80; background: color-mix(in srgb, #4ADE80 16%, transparent); }
-    html.dark .usage-report-tier-amber { color: #FBBF24; background: color-mix(in srgb, #FBBF24 18%, transparent); }
+    .usage-report-tierchip { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; }
+    .usage-report-tier-green { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 16%, transparent); }
+    .usage-report-tier-amber { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 18%, transparent); }
     .usage-report-export-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .usage-report-hint { font-size: 12px; color: var(--color-muted); margin: 14px 0 0; }
     .usage-report-export-status { font-size: 12px; font-weight: 700; color: var(--color-cta); margin: 10px 0 0; }
@@ -2337,7 +2208,7 @@
     }
 
     html.dark body {
-      background-color: #080c14;
+      background-color: var(--color-bg);
       background-image:
         radial-gradient(1200px 700px at 15% -10%, rgba(99, 102, 241, 0.07), transparent 60%),
         radial-gradient(1000px 600px at 85% 5%, rgba(168, 85, 247, 0.06), transparent 50%),
@@ -2348,53 +2219,30 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Surgical, elevated surface cards */
+    /* The card. One definition, painted entirely from tokens: radius, border,
+       elevation and the hover glow all follow the active theme. Themes that want
+       no border at all opt out through --surface-border. */
     .surface {
       background: var(--color-surface-glass);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-      transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-                  box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid var(--surface-border, var(--color-border));
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md), inset 0 1px 0 0 color-mix(in srgb, var(--color-text) 5%, transparent);
+      transition: border-color var(--t-fast) cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow var(--t-fast) cubic-bezier(0.16, 1, 0.3, 1),
+                  transform var(--t-fast) cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .surface:hover {
-      border-color: rgba(99, 102, 241, 0.3);
-      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 0 14px -2px rgba(99, 102, 241, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
-      transform: translateY(-1px);
-    }
-
-    /* Refined KPI card system */
-    .kpi-card {
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .kpi-card::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      border-radius: 3px 0 0 3px;
-      background: var(--kpi-accent, var(--color-primary));
-      opacity: 0.75;
-      transition: opacity 0.2s ease, width 0.2s ease;
-    }
-    .kpi-card:hover::before {
-      width: 4px;
-      opacity: 1;
+      border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+      box-shadow: var(--shadow-lg), 0 0 14px -2px color-mix(in srgb, var(--color-primary) 12%, transparent);
+      transform: translateY(var(--hover-lift));
     }
 
     /* Sleek tab buttons */
     .tab-btn {
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 8px 16px;
       font-weight: 600;
       font-size: 13px;
@@ -2424,7 +2272,7 @@
 
     /* Precision button micro-interactions */
     .btn {
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       font-weight: 600;
       padding: 7px 14px;
@@ -2437,40 +2285,42 @@
     .btn::before {
       display: none !important;
     }
+    /* Not !important: the per-theme accents in themes.css are intended to win
+       here (brutalist's print shadow, studio dark's pale ink, terminal's green),
+       and the !important pair above used to flatten all seventeen to indigo. */
     .btn-primary {
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
-      color: #ffffff !important;
-      border: 1px solid rgba(255, 255, 255, 0.15) !important;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+      border: 1px solid color-mix(in srgb, var(--color-bg) 18%, transparent);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent),
+                  inset 0 1px 0 color-mix(in srgb, var(--color-bg) 24%, transparent);
     }
     .btn-primary:hover {
-      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
-      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-      transform: translateY(-1px);
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--color-primary) 44%, transparent),
+                  inset 0 1px 0 color-mix(in srgb, var(--color-bg) 28%, transparent);
+      transform: translateY(var(--hover-lift));
     }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.03) !important;
-      border: 1px solid rgba(255, 255, 255, 0.07) !important;
-      color: var(--color-muted) !important;
+      background: color-mix(in srgb, var(--color-text) 5%, transparent);
+      border: 1px solid var(--color-border);
+      color: var(--color-muted);
     }
     .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.07) !important;
-      border-color: rgba(255, 255, 255, 0.14) !important;
-      color: var(--color-text) !important;
-      transform: translateY(-1px);
+      background: color-mix(in srgb, var(--color-text) 9%, transparent);
+      border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-border));
+      color: var(--color-text);
+      transform: translateY(var(--hover-lift));
     }
 
     /* Modernized date range control */
     .date-range-trigger {
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--color-border);
       background: color-mix(in srgb, var(--color-text) 3%, transparent);
       padding: 6px 12px;
       transition: all 0.15s ease;
     }
     .date-range-trigger:hover {
-      border-color: rgba(99, 102, 241, 0.35);
-      background: rgba(255, 255, 255, 0.06);
+      border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+      background: color-mix(in srgb, var(--color-text) 5%, transparent);
     }
     /* Flatpickr failed to load (script or stylesheet), so the failure banner
        has disabled the trigger. It still shows the selected range; hovering it
@@ -2495,8 +2345,8 @@
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
     }
     #overviewKpiGrid .surface:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.25);
+      transform: translateY(calc(var(--hover-lift) * 2));
+      box-shadow: var(--shadow-lg);
     }
     #overviewKpiGrid .surface svg.kpi-sparkline {
       width: calc(100% + var(--kpi-card-padding) * 2);
@@ -2509,10 +2359,10 @@
       border-radius: 0 0 var(--radius-lg) var(--radius-lg);
       overflow: hidden;
       transition: all 0.25s ease;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.15));
+      filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--color-text) 15%, transparent));
     }
     #overviewKpiGrid .surface:hover svg.kpi-sparkline {
-      filter: drop-shadow(0 4px 10px rgba(99, 102, 241, 0.25));
+      filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--color-primary) 25%, transparent));
     }
 
     /* Transparent by design: the old dark/light pill container read as a foreign
@@ -2531,25 +2381,18 @@
       box-shadow: none;
     }
     .quick-range-btn {
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       font-size: 11.5px;
       font-weight: 600;
       padding: 4px 10px;
       min-height: 30px;
-      color: #94a3b8;
+      color: var(--color-muted);
       border-color: transparent !important;
-      transition: all 0.15s ease;
-    }
-    html:not(.dark) .quick-range-btn {
-      color: #64748b;
+      transition: color var(--t-fast) ease, background var(--t-fast) ease;
     }
     .quick-range-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.06);
-    }
-    html:not(.dark) .quick-range-btn:hover {
-      color: #0f172a;
-      background: rgba(0, 0, 0, 0.05);
+      color: var(--color-text);
+      background: color-mix(in srgb, var(--color-text) 6%, transparent);
     }
     /* Selected preset in the row's own neutral vocabulary — ink + wash, no hue.
        The saturated indigo pill read as a foreign tab inside the control rail. */
@@ -2557,7 +2400,7 @@
       background: color-mix(in srgb, var(--color-text) 10%, transparent) !important;
       border-color: transparent !important;
       color: var(--color-text) !important;
-      font-weight: 750;
+      font-weight: 700;
     }
 
     /* Light / Dark Mode Toggle Switch */
@@ -2567,22 +2410,17 @@
       justify-content: center;
       width: 36px;
       height: 36px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--color-text) 5%, transparent);
       border: 1px solid var(--color-border);
       color: var(--color-muted);
       cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    html:not(.dark) .theme-mode-toggle {
-      background: rgba(0, 0, 0, 0.04);
-      color: #475569;
+      transition: background var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease;
     }
     .theme-mode-toggle:hover {
-      background: rgba(99, 102, 241, 0.15);
-      border-color: rgba(99, 102, 241, 0.4);
+      background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+      border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
       color: var(--color-primary);
-      transform: scale(1.05);
     }
 
     /* Sidebar popover for Export */
@@ -2592,44 +2430,32 @@
       left: 10px;
       right: 10px;
       z-index: 60;
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
       padding: 8px;
-      box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
       gap: 4px;
       backdrop-filter: blur(16px);
       animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    html:not(.dark) .sidebar-export-popover {
-      background: #ffffff;
-      border-color: #e2e8f0;
-      box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.15);
-    }
     .sidebar-export-popover a, .sidebar-export-popover button {
       display: flex;
       align-items: center;
       gap: 9px;
       padding: 8px 12px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 12px;
       font-weight: 500;
-      color: #cbd5e1;
+      color: var(--color-text);
       text-decoration: none;
-      transition: all 0.15s ease;
-    }
-    html:not(.dark) .sidebar-export-popover a, html:not(.dark) .sidebar-export-popover button {
-      color: #334155;
+      transition: background var(--t-fast) ease, color var(--t-fast) ease;
     }
     .sidebar-export-popover a:hover, .sidebar-export-popover button:hover {
-      background: rgba(99, 102, 241, 0.15);
-      color: #818cf8;
-    }
-    html:not(.dark) .sidebar-export-popover a:hover, html:not(.dark) .sidebar-export-popover button:hover {
-      background: rgba(99, 102, 241, 0.1);
-      color: #4f46e5;
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
     }
 
     /* Modal dialog for settings */
@@ -2655,7 +2481,7 @@
       width: 100%;
       max-width: 540px;
       max-height: 85vh;
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
@@ -2801,7 +2627,7 @@
       padding: 4px;
       gap: 4px;
       border: 1px solid var(--color-border);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       background: color-mix(in srgb, var(--color-primary) 5%, transparent);
     }
     .session-view-btn {
@@ -2810,7 +2636,7 @@
       gap: 6px;
       border: 0;
       background: transparent;
-      border-radius: 9px;
+      border-radius: var(--radius-sm);
       padding: 7px 14px;
       font-size: 12px;
       font-weight: 700;
@@ -2826,7 +2652,7 @@
     .session-view-btn[aria-pressed="true"] {
       background: color-mix(in srgb, var(--color-text) 10%, transparent);
       color: var(--color-text);
-      font-weight: 750;
+      font-weight: 700;
     }
     /* The theme's accent, pulled toward the readable ink. Keeps the hue while
        clearing the small-text ratio on surfaces where the raw accent is a
@@ -2845,6 +2671,10 @@
     .session-share-track { background: color-mix(in srgb, var(--color-text) 12%, transparent); }
     /* The turn charts' series colours (turnSeriesColors), so a bar matches its
        line, and dark mode gets the same brighter set the charts switch to. */
+    /* These four must stay byte-identical to turnSeriesColors(): the share meter
+       and the doughnut beside it are one legend, so the bars take the series
+       colours (which differ from the composition tokens, e.g. primary #6366F1 vs
+       series #60A5FA). test_session_detail_modal_theme pins the pairing. */
     .session-share-fill--input { background: #1E40AF; }
     .session-share-fill--cache { background: #0F766E; }
     .session-share-fill--output { background: #F59E0B; }
@@ -3009,8 +2839,8 @@
     html:not(.dark) .hover\:bg-slate-800:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
     /* Light ghost buttons are wash-only: the 13% ink outline read as a box
        around every control. The faint surface still conveys pressability. */
-    html:not(.dark) .btn-ghost:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--color-text) 4%, transparent) !important; border: 1px solid transparent !important; }
-    html:not(.dark) .btn-ghost:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--color-text) 8%, transparent) !important; border-color: transparent !important; }
+    html:not(.dark) .btn-ghost:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--color-text) 4%, transparent); border: 1px solid transparent; }
+    html:not(.dark) .btn-ghost:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--color-text) 8%, transparent); border-color: transparent; }
 
     @media (min-width: 768px) {
       /* The sidebar already carries these tabs above 768px, so the header row is
@@ -3020,6 +2850,14 @@
       #dashboardSectionNav {
         display: none !important;
       }
+    }
+
+    /* Between the drawer breakpoint and lg the sidebar is the static column but
+       the content track is still phone-narrow: 16rem of it leaves ~512px for a
+       two-column grid. Narrow the column instead of the content. */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      #appSidebar { width: 13rem; }
+      .dashboard-main { min-width: 0; }
     }
 
     /* Phone widths turn the sidebar into an off-canvas drawer opened by the
@@ -3052,7 +2890,7 @@
         width: 44px;
         height: 44px;
         padding: 0 !important;
-        border-radius: 12px;
+        border-radius: var(--radius-md);
         color: var(--color-text) !important;
         border-color: var(--color-border) !important;
         background: color-mix(in srgb, var(--color-text) 5%, transparent) !important;
@@ -3217,7 +3055,7 @@
         // pointer-events:auto opts the card back in (the region itself takes
         // none), and max-width stops a long message from widening one card
         // across the content beneath it.
-        card.style.cssText = 'background:var(--datepickr-panel-bg,var(--color-surface-glass,#ffffff));color:var(--color-text,#0f172a);padding:12px 16px;border-radius:8px;font-size:13px;line-height:1.4;box-shadow:var(--shadow-md,0 8px 24px rgba(15,23,42,0.08));border-left:4px solid ' + (severity === 'critical' ? '#ef4444' : '#f59e0b') + ';display:flex;align-items:flex-start;gap:8px;pointer-events:auto;max-width:400px;box-sizing:border-box;';
+        card.style.cssText = 'background:var(--datepickr-panel-bg,var(--color-surface-glass,#ffffff));color:var(--color-text,#0f172a);padding:12px 16px;border-radius:8px;font-size:13px;line-height:1.4;box-shadow:var(--shadow-md,0 8px 24px rgba(15,23,42,0.08));border-left:4px solid ' + (severity === 'critical' ? 'var(--color-error, #ef4444)' : 'var(--color-warning, #f59e0b)') + ';display:flex;align-items:flex-start;gap:8px;pointer-events:auto;max-width:400px;box-sizing:border-box;';
         const text = document.createElement('span');
         text.style.flex = '1';
         // data-i18n makes applyI18n re-translate the card on a language switch;
@@ -3265,20 +3103,7 @@
           }
         });
 
-        // Fonts cannot be checked synchronously: declared-but-not-yet-used faces
-        // are not "loaded" at DOMContentLoaded, so probing document.fonts here
-        // would false-positive. Force the load instead; no matching face means
-        // the Google Fonts stylesheet never arrived.
-        if (document.fonts && typeof document.fonts.load === 'function') {
-          const reportFontsFailure = () => {
-            console.error('[TokenDashboard] Failed to load Google Fonts');
-            try { addCdnFailure('cdnFontsFailed', 'warning'); }
-            catch (err) { console.error('[TokenDashboard] Could not show the cdnFontsFailed notice', err); }
-          };
-          document.fonts.load('16px "Fira Code"')
-            .then((faces) => { if (!faces.length) reportFontsFailure(); })
-            .catch(reportFontsFailure);
-        } // No FontFaceSet: cannot detect; fonts degrade to system fonts anyway.
+        // No webfont is fetched, so there is nothing to probe here.
       }
 
       if (document.readyState === 'loading') {
@@ -3341,11 +3166,11 @@
     <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--color-border);">
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="border: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-text) 4%, transparent);">
-          <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="TokenDashboard logo" width="28" height="28" style="display:block; width:28px; height:28px; object-fit:contain;" />`);</script>
+          <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="Token Dashboard logo" width="28" height="28" style="display:block; width:28px; height:28px; object-fit:contain;" />`);</script>
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-sm tracking-tight font-mono" style="color: var(--color-text);">TokenDashboard</span>
+            <span class="font-extrabold text-sm tracking-tight font-mono" style="color: var(--color-text);">Token Dashboard</span>
             <span class="text-[9px] font-bold px-1.5 py-0.2 rounded font-mono" style="background: color-mix(in srgb, var(--color-text) 7%, transparent); color: var(--color-muted); border: 1px solid var(--color-border);" data-app-version>v—</span>
           </div>
           <span class="text-[10px]" style="color: var(--color-muted);" data-i18n="brandTag">Agent Observability</span>
@@ -3404,7 +3229,7 @@
         <span data-i18n="whatsNew">What's new</span>
         <span id="releaseNotesVersion" class="ml-auto text-[10px] mono" style="color: var(--color-muted); font-weight:700;">v—</span>
       </button>
-      <button id="sidebarSettingsBtn" class="sidebar-nav-item w-full !text-left" type="button" onclick="openSettingsModal()" data-i18n-title="configureSettings" title="Configure TokenDashboard settings and servers" aria-controls="settingsPanel" aria-expanded="false">
+      <button id="sidebarSettingsBtn" class="sidebar-nav-item w-full !text-left" type="button" onclick="openSettingsModal()" data-i18n-title="configureSettings" title="Configure Token Dashboard settings and servers" aria-controls="settingsPanel" aria-expanded="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-400"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l-2.86 2.86A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1.4 1.6H9.55a1.7 1.7 0 0 0-1.08-1.66 1.7 1.7 0 0 0-1.88.34l-2.86-2.86A1.7 1.7 0 0 0 4.07 15a1.7 1.7 0 0 0-1.77-1.4V9.55a1.7 1.7 0 0 0 1.66-1.08 1.7 1.7 0 0 0-.34-1.88l2.86-2.86A1.7 1.7 0 0 0 8.36 4.07 1.7 1.7 0 0 0 9.76 2.3h4.05a1.7 1.7 0 0 0 1.08 1.66 1.7 1.7 0 0 0 1.88-.34l2.86 2.86a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.77 1.4v4.05A1.7 1.7 0 0 0 19.4 15Z"/></svg>
         <span data-i18n="settings">Settings</span>
         <span id="updateDot" class="update-dot" hidden aria-hidden="true"></span>
@@ -3428,12 +3253,12 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
           </button>
           <div class="h-11 w-11 flex items-center justify-center">
-            <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="TokenDashboard logo" width="44" height="44" style="display:block; width:44px; height:44px; object-fit:contain;" />`);</script>
+            <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="Token Dashboard logo" width="44" height="44" style="display:block; width:44px; height:44px; object-fit:contain;" />`);</script>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-2">
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mono text-slate-900 dark:text-white">TokenDashboard</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mono text-slate-900 dark:text-white">Token Dashboard</h1>
                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded font-mono" style="background: color-mix(in srgb, var(--color-text) 7%, transparent); color: var(--color-muted); border: 1px solid var(--color-border);" data-app-version>v—</span>
               </div>
             </div>
@@ -6386,7 +6211,7 @@
         <div>
           <p class="release-notes-eyebrow mono" data-i18n="releaseNotes">Release notes</p>
           <h2 id="releaseNotesTitle" class="release-notes-title" data-i18n="whatsNew">What's new</h2>
-          <p class="release-notes-intro" data-i18n="releaseNotesIntro">A concise record of what changed in each TokenDashboard release.</p>
+          <p class="release-notes-intro" data-i18n="releaseNotesIntro">A concise record of what changed in each Token Dashboard release.</p>
         </div>
         <button id="releaseNotesClose" class="release-notes-close" type="button" aria-label="Close release notes">
           <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -6537,7 +6362,7 @@
                       </button>
                     </div>
                   </div>
-                  <button id="installBtn" class="btn btn-ghost settings-install" type="button" style="display:none;" data-i18n-title="installApp" data-i18n-aria="installApp" aria-label="Install TokenDashboard as an app">
+                  <button id="installBtn" class="btn btn-ghost settings-install" type="button" style="display:none;" data-i18n-title="installApp" data-i18n-aria="installApp" aria-label="Install Token Dashboard as an app">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <span data-i18n="install">Install</span>
                   </button>
@@ -7449,7 +7274,7 @@
         updatePanelTitle: 'Self-update',
         updateEnrollPrompt: 'Enter the pairing code from `token-dashboard update-enroll` on this machine:',
         updateEnrollBtn: 'Authorize',
-        updateBusy: 'Updating… TokenDashboard will briefly disconnect. You can leave this page open.',
+        updateBusy: 'Updating… Token Dashboard will briefly disconnect. You can leave this page open.',
         updateReconnect: 'Restarting the service…',
         updateDone: 'Updated to {version}. Refresh to finish.',
         updateRefreshPage: 'Refresh now',
@@ -7558,11 +7383,11 @@
         serverInlineCancel: 'Cancel',
         serverRenameEmpty: 'A host needs a name.',
         serverRouteBlockedMixed: 'This page is HTTPS, so the browser refuses a plain-HTTP address.',
-        serverRouteBlockedOrigin: 'This page\u2019s address is not one TokenDashboard admits as a cross-origin reader, so the browser refuses it. Opening the dashboard at http://127.0.0.1:<port> can read everything.',
-        serverRouteWrongDaemon: 'Not this TokenDashboard',
-        serverRouteWrongDaemonTip: 'A different TokenDashboard answers here. Remove and re-add the host if its machine was re-imaged.',
-        serverHostAllRoutesWrongDaemon: 'Every address of this host answers as a different TokenDashboard. If that machine was rebuilt, remove it and add it again.',
-        serverIdentityUnknownNote: 'This TokenDashboard does not identify itself, so it cannot be checked against the others. Updating it would let it be.',
+        serverRouteBlockedOrigin: 'This page\u2019s address is not one Token Dashboard admits as a cross-origin reader, so the browser refuses it. Opening the dashboard at http://127.0.0.1:<port> can read everything.',
+        serverRouteWrongDaemon: 'Not this Token Dashboard',
+        serverRouteWrongDaemonTip: 'A different Token Dashboard answers here. Remove and re-add the host if its machine was re-imaged.',
+        serverHostAllRoutesWrongDaemon: 'Every address of this host answers as a different Token Dashboard. If that machine was rebuilt, remove it and add it again.',
+        serverIdentityUnknownNote: 'This Token Dashboard does not identify itself, so it cannot be checked against the others. Updating it would let it be.',
         serverIdentityUnavailable: 'This host\u2019s identity is unavailable. Check its daemon log.',
         serverRouteReasonFastest: 'Fastest usable route',
         serverRouteReasonPinned: 'Pinned by you',
@@ -7582,7 +7407,7 @@
         serverAddedUnverified: 'Saved {name}. It has not answered yet.',
         serverMergeNotice: 'Merged {b} into {a}. Both routes are kept.',
         serverMergeNoticeDismiss: 'Dismiss',
-        serverTestFingerprintError: 'This address is reachable, but it is not a TokenDashboard server.',
+        serverTestFingerprintError: 'This address is reachable, but it is not a Token Dashboard server.',
         serverInvalidUrl: 'Enter a host address, e.g. host:55423 or https://host/token-dashboard',
         serverAdded: 'Added {name}.',
         serverStatusIdle: 'Not checked',
@@ -7596,7 +7421,7 @@
         themeLight: 'Light',
         themeDark: 'Dark',
         install: 'Install',
-        installApp: 'Install TokenDashboard as an app',
+        installApp: 'Install Token Dashboard as an app',
         styleTheme: 'Style',
         styleClassic: 'Classic',
         styleElevated: 'Elevated',
@@ -7619,7 +7444,7 @@
         whatsNew: 'What\'s new',
         menu: 'Menu',
         releaseNotes: 'Release notes',
-        releaseNotesIntro: 'A concise record of what changed in each TokenDashboard release.',
+        releaseNotesIntro: 'A concise record of what changed in each Token Dashboard release.',
         releaseNotesUnavailable: 'Release notes are unavailable right now.',
         closeReleaseNotes: 'Close release notes',
         viewFullChangelog: 'View full changelog',
@@ -7662,7 +7487,7 @@
         enableQuotaApi: 'Enable live polling',
         enableQuotaCredentialScan: 'Allow local credential reads',
         quotaCredentialScan: 'Allow local credential reads',
-        quotaCredentialConsent: 'Before live polling, allow TokenDashboard to read only the listed native CLI auth/config files, OpenCode auth/provider config, and CC Switch provider records. Logs and arbitrary files are never scanned.',
+        quotaCredentialConsent: 'Before live polling, allow Token Dashboard to read only the listed native CLI auth/config files, OpenCode auth/provider config, and CC Switch provider records. Logs and arbitrary files are never scanned.',
         quotaConsentLeadCodex: 'Quota is currently read from local Codex logs: 5-hour and weekly windows only, updated only when you use Codex (so it can lag). Enable live polling for fresh data plus reset credits — it uses {endpoint} with your existing sign-in from {path}, read-only.',
         quotaConsentLeadOther: 'No quota data without this — {provider} has no local fallback. Live polling uses {endpoint} with your existing sign-in from {path}, read-only.',
         resetCredits: 'Reset Credits',
@@ -7690,8 +7515,8 @@
         quotaAllHidden: 'All providers hidden — enable one from the Show menu.',
         consumptionUnitDay: '% of window consumed per day',
         consumptionUnitHour: '% of window consumed per hour',
-        quotaStaleToken: 'Sign-in token expired — open {app} once to refresh it. TokenDashboard never refreshes tokens itself.',
-        quotaNetworkBlocked: 'The {app} quota API refused requests from this network (HTTP 403), usually a region block. Your sign-in is fine; if you use a proxy, the TokenDashboard service needs it too.',
+        quotaStaleToken: 'Sign-in token expired — open {app} once to refresh it. Token Dashboard never refreshes tokens itself.',
+        quotaNetworkBlocked: 'The {app} quota API refused requests from this network (HTTP 403), usually a region block. Your sign-in is fine; if you use a proxy, the Token Dashboard service needs it too.',
         quotaResetAfterReading: 'reset {time} · reading taken before the reset',
         quotaProviderIssue: 'Unable to refresh quota ({status}). Last checked {time}.',
         quotaUpdatedAgo: 'Updated {time}',
@@ -8194,7 +8019,6 @@
         cdnChartFailed: 'Chart.js failed to load. Charts will not be available.',
         cdnThreeFailed: 'Three.js failed to load. The 3D stats view will not be available.',
         cdnFlatpickrFailed: 'Flatpickr failed to load, so the date picker is unavailable. The quick range buttons still work.',
-        cdnFontsFailed: 'Google Fonts failed to load. Using system fonts.',
         usageReportPeriod: 'Report period',
         navMainSidebar: 'Main sidebar navigation',
         reportWindow: 'Report window',
@@ -8208,7 +8032,7 @@
         closeSessionInspector: 'Close session inspector',
         closeSettings: 'Close settings',
         viewWhatsNew: "View what's new and release notes",
-        configureSettings: 'Configure TokenDashboard settings and servers',
+        configureSettings: 'Configure Token Dashboard settings and servers',
         toggleLightDark: 'Toggle Light / Dark mode',
         liveTokenUpdate: 'Live token update',
         turnTrendDesc: 'Turn Trend shows the breakdown of input, cache reads, output, and reasoning tokens consumed during each sequential turn.',
@@ -8242,7 +8066,7 @@
         updatePanelTitle: '应用更新',
         updateEnrollPrompt: '请输入本机终端运行 `token-dashboard update-enroll` 显示的配对码：',
         updateEnrollBtn: '授权',
-        updateBusy: '正在更新……TokenDashboard 将短暂断开连接，您可以保持此页面打开。',
+        updateBusy: '正在更新……Token Dashboard 将短暂断开连接，您可以保持此页面打开。',
         updateReconnect: '正在重启服务……',
         updateDone: '已更新到 {version}，刷新以完成。',
         updateRefreshPage: '立即刷新',
@@ -8351,11 +8175,11 @@
         serverInlineCancel: '取消',
         serverRenameEmpty: '主机需要名称。',
         serverRouteBlockedMixed: '当前页面是 HTTPS，浏览器会拒绝纯 HTTP 地址。',
-        serverRouteBlockedOrigin: '当前页面的地址不被 TokenDashboard 接受为跨源读取方，浏览器会拒绝。改用 http://127.0.0.1:<端口> 打开即可读取所有服务。',
-        serverRouteWrongDaemon: '不是这个 TokenDashboard',
-        serverRouteWrongDaemonTip: '该地址响应的是另一个 TokenDashboard。如果这台机器重装过，请删除后重新添加。',
-        serverHostAllRoutesWrongDaemon: '该主机的所有地址都响应为另一个 TokenDashboard。如果这台机器已重建，请删除后重新添加。',
-        serverIdentityUnknownNote: '这个 TokenDashboard 不提供标识，因此无法与其他服务核对。更新后即可。',
+        serverRouteBlockedOrigin: '当前页面的地址不被 Token Dashboard 接受为跨源读取方，浏览器会拒绝。改用 http://127.0.0.1:<端口> 打开即可读取所有服务。',
+        serverRouteWrongDaemon: '不是这个 Token Dashboard',
+        serverRouteWrongDaemonTip: '该地址响应的是另一个 Token Dashboard。如果这台机器重装过，请删除后重新添加。',
+        serverHostAllRoutesWrongDaemon: '该主机的所有地址都响应为另一个 Token Dashboard。如果这台机器已重建，请删除后重新添加。',
+        serverIdentityUnknownNote: '这个 Token Dashboard 不提供标识，因此无法与其他服务核对。更新后即可。',
         serverIdentityUnavailable: '无法获取该主机的标识，请查看其守护进程日志。',
         serverRouteReasonFastest: '最快的可用地址',
         serverRouteReasonPinned: '由您固定',
@@ -8375,7 +8199,7 @@
         serverAddedUnverified: '已保存 {name}，但尚未连接成功。',
         serverMergeNotice: '已将 {b} 合并到 {a}，两个地址都保留。',
         serverMergeNoticeDismiss: '忽略',
-        serverTestFingerprintError: '此地址可以访问，但不是 TokenDashboard 服务器。',
+        serverTestFingerprintError: '此地址可以访问，但不是 Token Dashboard 服务器。',
         serverInvalidUrl: '请输入主机地址，例如 主机:55423 或 https://主机/token-dashboard',
         serverAdded: '已添加 {name}。',
         serverStatusIdle: '尚未检查',
@@ -8389,7 +8213,7 @@
         themeLight: '浅色',
         themeDark: '深色',
         install: '安装',
-        installApp: '将 TokenDashboard 安装为应用',
+        installApp: '将 Token Dashboard 安装为应用',
         styleTheme: '样式',
         styleClassic: '经典',
         styleElevated: '浮层',
@@ -8412,7 +8236,7 @@
         whatsNew: '更新动态',
         menu: '菜单',
         releaseNotes: '更新日志',
-        releaseNotesIntro: '简要记录每个 TokenDashboard 版本带来的变化。',
+        releaseNotesIntro: '简要记录每个 Token Dashboard 版本带来的变化。',
         releaseNotesUnavailable: '暂时无法加载更新日志。',
         closeReleaseNotes: '关闭更新日志',
         viewFullChangelog: '查看完整更新日志',
@@ -8455,7 +8279,7 @@
         enableQuotaApi: '启用实时轮询',
         enableQuotaCredentialScan: '允许读取本地凭据',
         quotaCredentialScan: '允许读取本地凭据',
-        quotaCredentialConsent: '实时轮询前，请允许 TokenDashboard 仅读取列出的 CLI 认证/配置文件、OpenCode 认证与供应商配置，以及 CC Switch 供应商记录。不会扫描日志或任意文件。',
+        quotaCredentialConsent: '实时轮询前，请允许 Token Dashboard 仅读取列出的 CLI 认证/配置文件、OpenCode 认证与供应商配置，以及 CC Switch 供应商记录。不会扫描日志或任意文件。',
         quotaConsentLeadCodex: '当前额度读取自本地 Codex 日志：仅 5 小时和每周窗口，且仅在使用 Codex 时更新（可能滞后）。开启实时轮询可获得最新数据和重置点数 — 使用 {endpoint}，凭据来自本地已有登录 {path}，只读。',
         quotaConsentLeadOther: '不开启则没有任何额度数据 — {provider} 没有本地数据来源。实时轮询使用 {endpoint}，凭据来自本地已有登录 {path}，只读。',
         resetCredits: '重置额度',
@@ -8483,8 +8307,8 @@
         quotaAllHidden: '已隐藏全部提供方 — 从“显示”菜单启用。',
         consumptionUnitDay: '每天消耗的窗口百分比',
         consumptionUnitHour: '每小时消耗的窗口百分比',
-        quotaStaleToken: '登录令牌已过期 — 请打开一次 {app} 以刷新它。TokenDashboard 不会自动刷新令牌。',
-        quotaNetworkBlocked: '{app} 的额度接口拒绝了来自当前网络的请求（HTTP 403），通常是地区限制，与登录无关。如果你通过代理访问，TokenDashboard 服务也需要使用该代理。',
+        quotaStaleToken: '登录令牌已过期 — 请打开一次 {app} 以刷新它。Token Dashboard 不会自动刷新令牌。',
+        quotaNetworkBlocked: '{app} 的额度接口拒绝了来自当前网络的请求（HTTP 403），通常是地区限制，与登录无关。如果你通过代理访问，Token Dashboard 服务也需要使用该代理。',
         quotaResetAfterReading: '已于 {time} 重置 · 该读数早于此次重置',
         quotaProviderIssue: '无法刷新额度（{status}）。上次检查时间：{time}。',
         quotaUpdatedAgo: '更新于 {time}',
@@ -8987,7 +8811,6 @@
         cdnChartFailed: 'Chart.js 加载失败，图表将不可用。',
         cdnThreeFailed: 'Three.js 加载失败，3D 统计视图将不可用。',
         cdnFlatpickrFailed: 'Flatpickr 加载失败，日期选择器不可用。快捷范围按钮仍可使用。',
-        cdnFontsFailed: 'Google Fonts 加载失败，正在使用系统字体。',
         usageReportPeriod: '报告周期',
         navMainSidebar: '主侧边栏导航',
         reportWindow: '报告窗口',
@@ -9001,7 +8824,7 @@
         closeSessionInspector: '关闭会话检查器',
         closeSettings: '关闭设置',
         viewWhatsNew: '查看新功能和发布说明',
-        configureSettings: '配置 TokenDashboard 设置和服务器',
+        configureSettings: '配置 Token Dashboard 设置和服务器',
         toggleLightDark: '切换浅色/深色模式',
         liveTokenUpdate: '实时 token 更新',
         turnTrendDesc: '轮次趋势显示每个顺序轮次中消耗的输入、缓存读取、输出和推理 token 的细分。',
@@ -9036,7 +8859,7 @@
         updatePanelTitle: 'アプリの更新',
         updateEnrollPrompt: 'このマシンの端末で `token-dashboard update-enroll` が表示したペアリングコードを入力してください：',
         updateEnrollBtn: '認証',
-        updateBusy: '更新中… TokenDashboard は一時的に切断されます。このページを開いたままにできます。',
+        updateBusy: '更新中… Token Dashboard は一時的に切断されます。このページを開いたままにできます。',
         updateReconnect: 'サービス再起動中…',
         updateDone: '{version} に更新しました。リロードして完了してください。',
         updateRefreshPage: '今すぐリロード',
@@ -9145,11 +8968,11 @@
         serverInlineCancel: 'キャンセル',
         serverRenameEmpty: 'ホストには名前が必要です。',
         serverRouteBlockedMixed: 'このページは HTTPS のため、ブラウザが plain-HTTP 地址を拒否します。',
-        serverRouteBlockedOrigin: 'このページのアドレスは TokenDashboard が認める読み取り元ではないため、ブラウザが拒否します。http://127.0.0.1:<port> で開くと全て読み取れます。',
-        serverRouteWrongDaemon: 'この TokenDashboard ではありません',
-        serverRouteWrongDaemonTip: '別の TokenDashboard が応答しています。マシンを作り直した場合は削除して再登録してください。',
-        serverHostAllRoutesWrongDaemon: 'このホストのすべてのアドレスが別の TokenDashboard として応答します。作り直した場合は削除して再登録してください。',
-        serverIdentityUnknownNote: 'この TokenDashboard は身元を返さないため、他と照合できません。更新すると可能になります。',
+        serverRouteBlockedOrigin: 'このページのアドレスは Token Dashboard が認める読み取り元ではないため、ブラウザが拒否します。http://127.0.0.1:<port> で開くと全て読み取れます。',
+        serverRouteWrongDaemon: 'この Token Dashboard ではありません',
+        serverRouteWrongDaemonTip: '別の Token Dashboard が応答しています。マシンを作り直した場合は削除して再登録してください。',
+        serverHostAllRoutesWrongDaemon: 'このホストのすべてのアドレスが別の Token Dashboard として応答します。作り直した場合は削除して再登録してください。',
+        serverIdentityUnknownNote: 'この Token Dashboard は身元を返さないため、他と照合できません。更新すると可能になります。',
         serverIdentityUnavailable: 'このホストの身元を取得できません。デーモンのログを確認してください。',
         serverRouteReasonFastest: '最速の利用可能な経路',
         serverRouteReasonPinned: '手動で固定',
@@ -9169,7 +8992,7 @@
         serverAddedUnverified: '{name} を保存しました。まだ応答していません。',
         serverMergeNotice: '{b} を {a} に統合しました。両方の経路を残しています。',
         serverMergeNoticeDismiss: '閉じる',
-        serverTestFingerprintError: 'このアドレスには接続できますが、TokenDashboard サーバーではありません。',
+        serverTestFingerprintError: 'このアドレスには接続できますが、Token Dashboard サーバーではありません。',
         serverInvalidUrl: 'ホストのアドレスを入力してください。例: host:55423 または https://host/token-dashboard',
         serverAdded: '{name} を追加しました。',
         serverStatusIdle: '未確認',
@@ -9183,7 +9006,7 @@
         themeLight: 'ライト',
         themeDark: 'ダーク',
         install: 'インストール',
-        installApp: 'TokenDashboard をアプリとしてインストール',
+        installApp: 'Token Dashboard をアプリとしてインストール',
         styleTheme: 'スタイル',
         styleClassic: 'クラシック',
         styleElevated: 'エレベーション',
@@ -9206,7 +9029,7 @@
         whatsNew: '新着情報',
         menu: 'メニュー',
         releaseNotes: 'リリースノート',
-        releaseNotesIntro: '各 TokenDashboard リリースの変更点を簡潔に記録しています。',
+        releaseNotesIntro: '各 Token Dashboard リリースの変更点を簡潔に記録しています。',
         releaseNotesUnavailable: 'リリースノートは一時的に表示できません。',
         closeReleaseNotes: 'リリースノートを閉じる',
         viewFullChangelog: '完全な変更履歴を表示',
@@ -9249,7 +9072,7 @@
         enableQuotaApi: 'ライブポーリングを有効化',
         enableQuotaCredentialScan: 'ローカル認証情報の読み取りを許可',
         quotaCredentialScan: 'ローカル認証情報の読み取りを許可',
-        quotaCredentialConsent: 'ライブポーリングの前に、TokenDashboard が列挙されたネイティブ CLI の認証/設定ファイル、OpenCode の認証/プロバイダー設定、CC Switch のプロバイダー記録のみを読み取ることを許可してください。ログやその他のファイルはスキャンされません。',
+        quotaCredentialConsent: 'ライブポーリングの前に、Token Dashboard が列挙されたネイティブ CLI の認証/設定ファイル、OpenCode の認証/プロバイダー設定、CC Switch のプロバイダー記録のみを読み取ることを許可してください。ログやその他のファイルはスキャンされません。',
         quotaConsentLeadCodex: '現在、クォータはローカルの Codex ログから読み取られています：5 時間ウィンドウと週次ウィンドウのみで、Codex を使用したときのみ更新されます（遅れが生じる場合があります）。ライブポーリングを有効にすると、最新のデータとリセットクレジットを取得できます — 既存のサインイン（{path}）を使用して {endpoint} を呼び出し、読み取り専用です。',
         quotaConsentLeadOther: 'これを有効にしないとクォータデータは取得できません — {provider} にはローカルフォールバックがありません。ライブポーリングは既存のサインイン（{path}）を使用して {endpoint} を呼び出し、読み取り専用です。',
         resetCredits: 'クレジットをリセット',
@@ -9277,8 +9100,8 @@
         quotaAllHidden: 'すべてのプロバイダーが非表示です — 「表示」メニューで有効にしてください。',
         consumptionUnitDay: 'ウィンドウ消費率（1 日あたり %）',
         consumptionUnitHour: 'ウィンドウ消費率（1 時間あたり %）',
-        quotaStaleToken: 'サインイントークンの有効期限が切れました — {app} を一度開いて更新してください。TokenDashboard 自身はトークンを更新しません。',
-        quotaNetworkBlocked: '{app} のクォータ API がこのネットワークからのリクエストを拒否しました（HTTP 403）。通常は地域制限によるもので、サインインは問題ありません。プロキシ経由で接続している場合は、TokenDashboard サービスにも同じプロキシを設定してください。',
+        quotaStaleToken: 'サインイントークンの有効期限が切れました — {app} を一度開いて更新してください。Token Dashboard 自身はトークンを更新しません。',
+        quotaNetworkBlocked: '{app} のクォータ API がこのネットワークからのリクエストを拒否しました（HTTP 403）。通常は地域制限によるもので、サインインは問題ありません。プロキシ経由で接続している場合は、Token Dashboard サービスにも同じプロキシを設定してください。',
         quotaResetAfterReading: '{time} にリセット済み · この値はリセット前のものです',
         quotaProviderIssue: 'クォータを更新できません（{status}）。最終確認: {time}。',
         quotaUpdatedAgo: '更新: {time}',
@@ -9781,7 +9604,6 @@
         cdnChartFailed: 'Chart.js の読み込みに失敗しました。チャートは利用できません。',
         cdnThreeFailed: 'Three.js の読み込みに失敗しました。3D 統計ビューは利用できません。',
         cdnFlatpickrFailed: 'Flatpickr の読み込みに失敗したため、日付ピッカーは利用できません。クイックレンジボタンは引き続き利用できます。',
-        cdnFontsFailed: 'Google Fonts の読み込みに失敗しました。システムフォントを使用しています。',
         usageReportPeriod: 'レポート期間',
         navMainSidebar: 'メインサイドバーナビゲーション',
         reportWindow: 'レポートウィンドウ',
@@ -9795,7 +9617,7 @@
         closeSessionInspector: 'セッションインスペクターを閉じる',
         closeSettings: '設定を閉じる',
         viewWhatsNew: '新機能とリリースノートを表示',
-        configureSettings: 'TokenDashboard の設定とサーバーを構成',
+        configureSettings: 'Token Dashboard の設定とサーバーを構成',
         toggleLightDark: 'ライト/ダークモードを切り替える',
         liveTokenUpdate: 'ライブトークン更新',
         turnTrendDesc: 'ターン推移は、各シーケンシャルターンで消費された入力、キャッシュ読み取り、出力、推論トークンの内訳を示します。',
@@ -9830,7 +9652,7 @@
         updatePanelTitle: '앱 업데이트',
         updateEnrollPrompt: '이 컴퓨터의 터미널에서 `token-dashboard update-enroll`이 표시한 페어링 코드를 입력하세요:',
         updateEnrollBtn: '인증',
-        updateBusy: '업데이트 중… TokenDashboard가 잠시 연결을 끊습니다. 이 페이지를 열어 둘 수 있습니다.',
+        updateBusy: '업데이트 중… Token Dashboard가 잠시 연결을 끊습니다. 이 페이지를 열어 둘 수 있습니다.',
         updateReconnect: '서비스 재시작 중…',
         updateDone: '{version}(으)로 업데이트되었습니다. 새로고침하면 완료됩니다.',
         updateRefreshPage: '지금 새로고침',
@@ -9939,11 +9761,11 @@
         serverInlineCancel: '취소',
         serverRenameEmpty: '호스트 이름이 필요합니다.',
         serverRouteBlockedMixed: '이 페이지는 HTTPS이므로 브라우저가 plain-HTTP 주소를 거부합니다.',
-        serverRouteBlockedOrigin: '이 페이지의 주소는 TokenDashboard이 허용하는 교차 출처 읽기 측이 아니라 브라우저가 거부합니다. http://127.0.0.1:<port>에서 열면 모두 읽을 수 있습니다.',
-        serverRouteWrongDaemon: '이 TokenDashboard이 아님',
-        serverRouteWrongDaemonTip: '다른 TokenDashboard이 응답합니다. 해당 기기를 다시 설치했다면 삭제 후 다시 추가하세요.',
-        serverHostAllRoutesWrongDaemon: '이 호스트의 모든 주소가 다른 TokenDashboard으로 응답합니다. 기기를 다시 만들었다면 삭제 후 다시 추가하세요.',
-        serverIdentityUnknownNote: '이 TokenDashboard은 식별자를 반환하지 않아 다른 서비스와 대조할 수 없습니다. 업데이트하면 사용할 수 있습니다.',
+        serverRouteBlockedOrigin: '이 페이지의 주소는 Token Dashboard이 허용하는 교차 출처 읽기 측이 아니라 브라우저가 거부합니다. http://127.0.0.1:<port>에서 열면 모두 읽을 수 있습니다.',
+        serverRouteWrongDaemon: '이 Token Dashboard이 아님',
+        serverRouteWrongDaemonTip: '다른 Token Dashboard이 응답합니다. 해당 기기를 다시 설치했다면 삭제 후 다시 추가하세요.',
+        serverHostAllRoutesWrongDaemon: '이 호스트의 모든 주소가 다른 Token Dashboard으로 응답합니다. 기기를 다시 만들었다면 삭제 후 다시 추가하세요.',
+        serverIdentityUnknownNote: '이 Token Dashboard은 식별자를 반환하지 않아 다른 서비스와 대조할 수 없습니다. 업데이트하면 사용할 수 있습니다.',
         serverIdentityUnavailable: '이 호스트의 식별자를 확인할 수 없습니다. 데몬 로그를 확인하세요.',
         serverRouteReasonFastest: '가장 빠른 사용 가능한 경로',
         serverRouteReasonPinned: '직접 고정함',
@@ -9963,7 +9785,7 @@
         serverAddedUnverified: '{name}을(를) 저장했습니다. 아직 응답하지 않았습니다.',
         serverMergeNotice: '{b}을(를) {a}에 병합했습니다. 두 경로를 모두 유지합니다.',
         serverMergeNoticeDismiss: '닫기',
-        serverTestFingerprintError: '이 주소에는 접속할 수 있지만 TokenDashboard 서버가 아닙니다.',
+        serverTestFingerprintError: '이 주소에는 접속할 수 있지만 Token Dashboard 서버가 아닙니다.',
         serverInvalidUrl: '호스트 주소를 입력하세요. 예: host:55423 또는 https://host/token-dashboard',
         serverAdded: '{name} 추가됨.',
         serverStatusIdle: '미확인',
@@ -9977,7 +9799,7 @@
         themeLight: '라이트',
         themeDark: '다크',
         install: '설치',
-        installApp: 'TokenDashboard를 앱으로 설치',
+        installApp: 'Token Dashboard를 앱으로 설치',
         styleTheme: '스타일',
         styleClassic: '클래식',
         styleElevated: '일레베티드',
@@ -10000,7 +9822,7 @@
         whatsNew: '새로운 소식',
         menu: '메뉴',
         releaseNotes: '릴리스 노트',
-        releaseNotesIntro: '각 TokenDashboard 릴리스의 변경 사항을 간략히 기록합니다.',
+        releaseNotesIntro: '각 Token Dashboard 릴리스의 변경 사항을 간략히 기록합니다.',
         releaseNotesUnavailable: '현재 릴리스 노트를 사용할 수 없습니다.',
         closeReleaseNotes: '릴리스 노트 닫기',
         viewFullChangelog: '전체 변경 기록 보기',
@@ -10043,7 +9865,7 @@
         enableQuotaApi: '라이브 폴링 사용',
         enableQuotaCredentialScan: '로컬 자격 증명 읽기 허용',
         quotaCredentialScan: '로컬 자격 증명 읽기 허용',
-        quotaCredentialConsent: '라이브 폴링 전에 TokenDashboard가 나열된 네이티브 CLI 인증/설정 파일, OpenCode 인증/제공자 설정, CC Switch 제공자 기록만 읽을 수 있도록 허용하세요. 로그나 기타 파일은 절대 스캔되지 않습니다.',
+        quotaCredentialConsent: '라이브 폴링 전에 Token Dashboard가 나열된 네이티브 CLI 인증/설정 파일, OpenCode 인증/제공자 설정, CC Switch 제공자 기록만 읽을 수 있도록 허용하세요. 로그나 기타 파일은 절대 스캔되지 않습니다.',
         quotaConsentLeadCodex: '쿼터는 현재 로컬 Codex 로그에서 읽힙니다: 5시간과 주간 창만 해당되며 Codex를 사용할 때만 업데이트됩니다 (지연 가능). 라이브 폴링을 활성화하면 최신 데이터와 리셋 크레딧을 제공합니다 — {path}의 기존 로그인으로 {endpoint}를 사용하며 읽기 전용입니다.',
         quotaConsentLeadOther: '이것 없이는 쿼터 데이터가 없습니다 — {provider}에는 로컬 폴백이 없습니다. 라이브 폴링은 {path}의 기존 로그인으로 {endpoint}를 사용하며 읽기 전용입니다.',
         resetCredits: '크레딧 리셋',
@@ -10071,8 +9893,8 @@
         quotaAllHidden: '모든 제공자가 숨겨짐 — "표시" 메뉴에서 하나를 활성화하세요.',
         consumptionUnitDay: '1일당 창 소비 비율(%)',
         consumptionUnitHour: '1시간당 창 소비 비율(%)',
-        quotaStaleToken: '로그인 토큰 만료 — {app}을(를) 한 번 열어 갱신하세요. TokenDashboard는 토큰을 자체적으로 갱신하지 않습니다.',
-        quotaNetworkBlocked: '{app} 할당량 API가 현재 네트워크의 요청을 거부했습니다(HTTP 403). 보통 지역 제한 때문이며 로그인에는 문제가 없습니다. 프록시를 통해 접속한다면 TokenDashboard 서비스에도 같은 프록시를 설정하세요.',
+        quotaStaleToken: '로그인 토큰 만료 — {app}을(를) 한 번 열어 갱신하세요. Token Dashboard는 토큰을 자체적으로 갱신하지 않습니다.',
+        quotaNetworkBlocked: '{app} 할당량 API가 현재 네트워크의 요청을 거부했습니다(HTTP 403). 보통 지역 제한 때문이며 로그인에는 문제가 없습니다. 프록시를 통해 접속한다면 Token Dashboard 서비스에도 같은 프록시를 설정하세요.',
         quotaResetAfterReading: '{time}에 리셋됨 · 이 값은 리셋 이전 기록입니다',
         quotaProviderIssue: '쿼터를 새로고침할 수 없음 ({status}). 마지막 확인: {time}.',
         quotaUpdatedAgo: '{time}에 업데이트됨',
@@ -10575,7 +10397,6 @@
         cdnChartFailed: 'Chart.js를 불러오지 못했습니다. 차트를 사용할 수 없습니다.',
         cdnThreeFailed: 'Three.js를 불러오지 못했습니다. 3D 통계 보기를 사용할 수 없습니다.',
         cdnFlatpickrFailed: 'Flatpickr를 불러오지 못해 날짜 선택기를 사용할 수 없습니다. 빠른 기간 버튼은 계속 사용할 수 있습니다.',
-        cdnFontsFailed: 'Google Fonts를 불러오지 못했습니다. 시스템 폰트를 사용합니다.',
         usageReportPeriod: '보고서 기간',
         navMainSidebar: '메인 사이드바 네비게이션',
         reportWindow: '보고서 창',
@@ -10589,7 +10410,7 @@
         closeSessionInspector: '세션 인스펙터 닫기',
         closeSettings: '설정 닫기',
         viewWhatsNew: '새 기능 및 릴리스 노트 보기',
-        configureSettings: 'TokenDashboard 설정 및 서버 구성',
+        configureSettings: 'Token Dashboard 설정 및 서버 구성',
         toggleLightDark: '라이트/다크 모드 전환',
         liveTokenUpdate: '실시간 토큰 업데이트',
         turnTrendDesc: '턴 추이는 각 순차 턴에서 소비된 입력, 캐시 읽기, 출력 및 추론 토큰의 분석을 보여줍니다.',
@@ -10624,7 +10445,7 @@
         updatePanelTitle: 'Actualización de la app',
         updateEnrollPrompt: 'Introduce el código de emparejamiento que muestra `token-dashboard update-enroll` en esta máquina:',
         updateEnrollBtn: 'Autorizar',
-        updateBusy: 'Actualizando… TokenDashboard se desconectará brevemente. Puedes dejar esta página abierta.',
+        updateBusy: 'Actualizando… Token Dashboard se desconectará brevemente. Puedes dejar esta página abierta.',
         updateReconnect: 'Reiniciando el servicio…',
         updateDone: 'Actualizado a {version}. Recarga para terminar.',
         updateRefreshPage: 'Recargar ahora',
@@ -10733,11 +10554,11 @@
         serverInlineCancel: 'Cancelar',
         serverRenameEmpty: 'El host necesita un nombre.',
         serverRouteBlockedMixed: 'Esta página es HTTPS, así que el navegador rechaza una dirección http pura.',
-        serverRouteBlockedOrigin: 'La dirección de esta página no es una de las que TokenDashboard admite como lector entre orígenes, así que el navegador la rechaza. Abre el panel en http://127.0.0.1:<puerto> y podrá leer todo.',
-        serverRouteWrongDaemon: 'No es este TokenDashboard',
-        serverRouteWrongDaemonTip: 'Responde otro TokenDashboard. Si reinstalaste esa máquina, quítala y vuelve a añadirla.',
-        serverHostAllRoutesWrongDaemon: 'Todas las direcciones de este host responden como otro TokenDashboard. Si reconstruiste la máquina, quítalo y vuelve a añadirlo.',
-        serverIdentityUnknownNote: 'Este TokenDashboard no se identifica, así que no se puede contrastar con los demás. Actualizarlo lo permitiría.',
+        serverRouteBlockedOrigin: 'La dirección de esta página no es una de las que Token Dashboard admite como lector entre orígenes, así que el navegador la rechaza. Abre el panel en http://127.0.0.1:<puerto> y podrá leer todo.',
+        serverRouteWrongDaemon: 'No es este Token Dashboard',
+        serverRouteWrongDaemonTip: 'Responde otro Token Dashboard. Si reinstalaste esa máquina, quítala y vuelve a añadirla.',
+        serverHostAllRoutesWrongDaemon: 'Todas las direcciones de este host responden como otro Token Dashboard. Si reconstruiste la máquina, quítalo y vuelve a añadirlo.',
+        serverIdentityUnknownNote: 'Este Token Dashboard no se identifica, así que no se puede contrastar con los demás. Actualizarlo lo permitiría.',
         serverIdentityUnavailable: 'No se dispone de la identidad de este host. Revisa el registro del daemon.',
         serverRouteReasonFastest: 'La ruta utilizable más rápida',
         serverRouteReasonPinned: 'La fijaste tu',
@@ -10757,7 +10578,7 @@
         serverAddedUnverified: 'Guardado {name}. Aún no ha respondido.',
         serverMergeNotice: '{b} se combinó con {a}. Se conservan ambas rutas.',
         serverMergeNoticeDismiss: 'Descartar',
-        serverTestFingerprintError: 'Esta dirección es accesible, pero no es un servidor de TokenDashboard.',
+        serverTestFingerprintError: 'Esta dirección es accesible, pero no es un servidor de Token Dashboard.',
         serverInvalidUrl: 'Introduce una dirección, p. ej. host:55423 o https://host/token-dashboard',
         serverAdded: 'Se añadió {name}.',
         serverStatusIdle: 'Sin comprobar',
@@ -10771,7 +10592,7 @@
         themeLight: 'Claro',
         themeDark: 'Oscuro',
         install: 'Instalar',
-        installApp: 'Instalar TokenDashboard como aplicación',
+        installApp: 'Instalar Token Dashboard como aplicación',
         styleTheme: 'Estilo',
         styleClassic: 'Clásico',
         styleElevated: 'Elevado',
@@ -10794,7 +10615,7 @@
         whatsNew: 'Novedades',
         menu: 'Menú',
         releaseNotes: 'Notas de versión',
-        releaseNotesIntro: 'Un registro conciso de los cambios en cada versión de TokenDashboard.',
+        releaseNotesIntro: 'Un registro conciso de los cambios en cada versión de Token Dashboard.',
         releaseNotesUnavailable: 'Las notas de versión no están disponibles ahora mismo.',
         closeReleaseNotes: 'Cerrar notas de versión',
         viewFullChangelog: 'Ver changelog completo',
@@ -10837,7 +10658,7 @@
         enableQuotaApi: 'Activar consulta en vivo',
         enableQuotaCredentialScan: 'Permitir lectura de credenciales locales',
         quotaCredentialScan: 'Permitir lectura de credenciales locales',
-        quotaCredentialConsent: 'Antes de la consulta en vivo, permite que TokenDashboard lea únicamente los archivos de autenticación/configuración de los CLIs nativos listados, la autenticación/configuración de proveedor de OpenCode y los registros de proveedor de CC Switch. Nunca se exploran registros ni archivos arbitrarios.',
+        quotaCredentialConsent: 'Antes de la consulta en vivo, permite que Token Dashboard lea únicamente los archivos de autenticación/configuración de los CLIs nativos listados, la autenticación/configuración de proveedor de OpenCode y los registros de proveedor de CC Switch. Nunca se exploran registros ni archivos arbitrarios.',
         quotaConsentLeadCodex: 'La cuota se lee ahora de los registros locales de Codex: solo ventanas de 5 horas y semanales, y solo se actualiza al usar Codex (puede ir retrasada). Activa la consulta en vivo para obtener datos frescos y créditos de reinicio — usa {endpoint} con tu sesión iniciada de {path}, solo lectura.',
         quotaConsentLeadOther: 'Sin esto no hay datos de cuota — {provider} no tiene respaldo local. La consulta en vivo usa {endpoint} con tu sesión iniciada de {path}, solo lectura.',
         resetCredits: 'Reiniciar créditos',
@@ -10865,8 +10686,8 @@
         quotaAllHidden: 'Todos los proveedores ocultos — activa uno desde el menú Mostrar.',
         consumptionUnitDay: '% de la ventana consumido por día',
         consumptionUnitHour: '% de la ventana consumido por hora',
-        quotaStaleToken: 'Token de sesión caducado — abre {app} una vez para renovarlo. TokenDashboard nunca renueva tokens por sí mismo.',
-        quotaNetworkBlocked: 'La API de cuota de {app} rechazó las solicitudes desde esta red (HTTP 403), normalmente por un bloqueo regional. Tu sesión está bien; si usas un proxy, el servicio de TokenDashboard también lo necesita.',
+        quotaStaleToken: 'Token de sesión caducado — abre {app} una vez para renovarlo. Token Dashboard nunca renueva tokens por sí mismo.',
+        quotaNetworkBlocked: 'La API de cuota de {app} rechazó las solicitudes desde esta red (HTTP 403), normalmente por un bloqueo regional. Tu sesión está bien; si usas un proxy, el servicio de Token Dashboard también lo necesita.',
         quotaResetAfterReading: 'se reinició {time} · esta lectura es anterior al reinicio',
         quotaProviderIssue: 'No se pudo actualizar la cuota ({status}). Última comprobación: {time}.',
         quotaUpdatedAgo: 'Actualizado {time}',
@@ -11369,7 +11190,6 @@
         cdnChartFailed: 'Chart.js no se pudo cargar. Los gráficos no estarán disponibles.',
         cdnThreeFailed: 'Three.js no se pudo cargar. La vista de estadísticas 3D no estará disponible.',
         cdnFlatpickrFailed: 'Flatpickr no se pudo cargar, así que el selector de fechas no está disponible. Los botones de rango rápido siguen funcionando.',
-        cdnFontsFailed: 'Google Fonts no se pudo cargar. Usando fuentes del sistema.',
         usageReportPeriod: 'Período del informe',
         navMainSidebar: 'Navegación principal de la barra lateral',
         reportWindow: 'Ventana de informe',
@@ -11383,7 +11203,7 @@
         closeSessionInspector: 'Cerrar inspector de sesiones',
         closeSettings: 'Cerrar ajustes',
         viewWhatsNew: 'Ver novedades y notas de la versión',
-        configureSettings: 'Configurar ajustes y servidores de TokenDashboard',
+        configureSettings: 'Configurar ajustes y servidores de Token Dashboard',
         toggleLightDark: 'Cambiar modo claro / oscuro',
         liveTokenUpdate: 'Actualización de tokens en vivo',
         turnTrendDesc: 'Tendencia de turnos muestra el desglose de tokens de entrada, lecturas de caché, salida y razonamiento consumidos en cada turno secuencial.',
@@ -11418,7 +11238,7 @@
         updatePanelTitle: 'Atualização do app',
         updateEnrollPrompt: 'Digite o código de pareamento exibido por `token-dashboard update-enroll` nesta máquina:',
         updateEnrollBtn: 'Autorizar',
-        updateBusy: 'Atualizando… O TokenDashboard ficará brevemente desconectado. Você pode deixar esta página aberta.',
+        updateBusy: 'Atualizando… O Token Dashboard ficará brevemente desconectado. Você pode deixar esta página aberta.',
         updateReconnect: 'Reiniciando o serviço…',
         updateDone: 'Atualizado para {version}. Recarregue para concluir.',
         updateRefreshPage: 'Recarregar agora',
@@ -11527,11 +11347,11 @@
         serverInlineCancel: 'Cancelar',
         serverRenameEmpty: 'O host precisa de um nome.',
         serverRouteBlockedMixed: 'Esta página é HTTPS, então o navegador recusa um endereço http puro.',
-        serverRouteBlockedOrigin: 'O endereço desta página não é um dos que o TokenDashboard admite como leitor entre origens, então o navegador recusa. Abra o painel em http://127.0.0.1:<porta> para ler tudo.',
-        serverRouteWrongDaemon: 'Não é este TokenDashboard',
-        serverRouteWrongDaemonTip: 'Outro TokenDashboard responde aqui. Se a máquina foi reinstalada, remova e adicione de novo.',
-        serverHostAllRoutesWrongDaemon: 'Todos os endereços deste host respondem como outro TokenDashboard. Se a máquina foi reconstruída, remova e adicione de novo.',
-        serverIdentityUnknownNote: 'Este TokenDashboard não se identifica, então não dá para compará-lo com os outros. Atualizá-lo resolveria.',
+        serverRouteBlockedOrigin: 'O endereço desta página não é um dos que o Token Dashboard admite como leitor entre origens, então o navegador recusa. Abra o painel em http://127.0.0.1:<porta> para ler tudo.',
+        serverRouteWrongDaemon: 'Não é este Token Dashboard',
+        serverRouteWrongDaemonTip: 'Outro Token Dashboard responde aqui. Se a máquina foi reinstalada, remova e adicione de novo.',
+        serverHostAllRoutesWrongDaemon: 'Todos os endereços deste host respondem como outro Token Dashboard. Se a máquina foi reconstruída, remova e adicione de novo.',
+        serverIdentityUnknownNote: 'Este Token Dashboard não se identifica, então não dá para compará-lo com os outros. Atualizá-lo resolveria.',
         serverIdentityUnavailable: 'A identidade deste host não está disponível. Veja o log do daemon.',
         serverRouteReasonFastest: 'Rota utilizável mais rápida',
         serverRouteReasonPinned: 'Fixada por você',
@@ -11551,7 +11371,7 @@
         serverAddedUnverified: '{name} salvo. Ainda não respondeu.',
         serverMergeNotice: '{b} foi mesclado em {a}. As duas rotas foram mantidas.',
         serverMergeNoticeDismiss: 'Dispensar',
-        serverTestFingerprintError: 'Este endereço é acessível, mas não é um servidor TokenDashboard.',
+        serverTestFingerprintError: 'Este endereço é acessível, mas não é um servidor Token Dashboard.',
         serverInvalidUrl: 'Insira um endereço, ex.: host:55423 ou https://host/token-dashboard',
         serverAdded: 'Adicionado {name}.',
         serverStatusIdle: 'Não verificado',
@@ -11565,7 +11385,7 @@
         themeLight: 'Claro',
         themeDark: 'Escuro',
         install: 'Instalar',
-        installApp: 'Instalar o TokenDashboard como aplicativo',
+        installApp: 'Instalar o Token Dashboard como aplicativo',
         styleTheme: 'Estilo',
         styleClassic: 'Clássico',
         styleElevated: 'Elevado',
@@ -11588,7 +11408,7 @@
         whatsNew: 'Novidades',
         menu: 'Menu',
         releaseNotes: 'Notas de versão',
-        releaseNotesIntro: 'Um registro conciso das mudanças em cada versão do TokenDashboard.',
+        releaseNotesIntro: 'Um registro conciso das mudanças em cada versão do Token Dashboard.',
         releaseNotesUnavailable: 'As notas de versão não estão disponíveis no momento.',
         closeReleaseNotes: 'Fechar notas de versão',
         viewFullChangelog: 'Ver changelog completo',
@@ -11631,7 +11451,7 @@
         enableQuotaApi: 'Ativar polling ao vivo',
         enableQuotaCredentialScan: 'Permitir leitura de credenciais locais',
         quotaCredentialScan: 'Permitir leitura de credenciais locais',
-        quotaCredentialConsent: 'Antes do polling ao vivo, permita que o TokenDashboard leia apenas os arquivos de autenticação/configuração dos CLIs nativos listados, a autenticação/configuração de provedor do OpenCode e os registros de provedor do CC Switch. Logs e arquivos arbitrários nunca são varridos.',
+        quotaCredentialConsent: 'Antes do polling ao vivo, permita que o Token Dashboard leia apenas os arquivos de autenticação/configuração dos CLIs nativos listados, a autenticação/configuração de provedor do OpenCode e os registros de provedor do CC Switch. Logs e arquivos arbitrários nunca são varridos.',
         quotaConsentLeadCodex: 'A cota é lida agora dos logs locais do Codex: apenas janelas de 5 horas e semanais, e só é atualizada quando você usa o Codex (pode ficar atrasada). Ative o polling ao vivo para dados frescos além de créditos de reset — usa {endpoint} com seu login existente de {path}, somente leitura.',
         quotaConsentLeadOther: 'Sem isso não há dados de cota — {provider} não tem alternativa local. O polling ao vivo usa {endpoint} com seu login existente de {path}, somente leitura.',
         resetCredits: 'Resetar créditos',
@@ -11659,8 +11479,8 @@
         quotaAllHidden: 'Todos os provedores ocultos — ative um pelo menu Mostrar.',
         consumptionUnitDay: '% da janela consumido por dia',
         consumptionUnitHour: '% da janela consumido por hora',
-        quotaStaleToken: 'Token de login expirado — abra {app} uma vez para renová-lo. O TokenDashboard nunca renova tokens por conta própria.',
-        quotaNetworkBlocked: 'A API de cota do {app} recusou as solicitações desta rede (HTTP 403), geralmente por bloqueio regional. Seu login está ok; se você usa um proxy, o serviço do TokenDashboard também precisa dele.',
+        quotaStaleToken: 'Token de login expirado — abra {app} uma vez para renová-lo. O Token Dashboard nunca renova tokens por conta própria.',
+        quotaNetworkBlocked: 'A API de cota do {app} recusou as solicitações desta rede (HTTP 403), geralmente por bloqueio regional. Seu login está ok; se você usa um proxy, o serviço do Token Dashboard também precisa dele.',
         quotaResetAfterReading: 'reiniciou {time} · esta leitura é anterior ao reinício',
         quotaProviderIssue: 'Não foi possível atualizar a cota ({status}). Última verificação: {time}.',
         quotaUpdatedAgo: 'Atualizado {time}',
@@ -12163,7 +11983,6 @@
         cdnChartFailed: 'Chart.js não pôde ser carregado. Os gráficos não estarão disponíveis.',
         cdnThreeFailed: 'Three.js não pôde ser carregado. A visualização de estatísticas 3D não estará disponível.',
         cdnFlatpickrFailed: 'Flatpickr não pôde ser carregado, então o seletor de datas não está disponível. Os botões de intervalo rápido continuam funcionando.',
-        cdnFontsFailed: 'Google Fonts não pôde ser carregado. Usando fontes do sistema.',
         usageReportPeriod: 'Período do relatório',
         navMainSidebar: 'Navegação principal da barra lateral',
         reportWindow: 'Janela de relatório',
@@ -12177,7 +11996,7 @@
         closeSessionInspector: 'Fechar inspetor de sessões',
         closeSettings: 'Fechar configurações',
         viewWhatsNew: 'Ver novidades e notas de versão',
-        configureSettings: 'Configurar configurações e servidores do TokenDashboard',
+        configureSettings: 'Configurar configurações e servidores do Token Dashboard',
         toggleLightDark: 'Alternar modo claro / escuro',
         liveTokenUpdate: 'Atualização de tokens ao vivo',
         turnTrendDesc: 'Tendência de turnos mostra o detalhamento de tokens de entrada, leituras de cache, saída e raciocínio consumidos em cada turno sequencial.',
@@ -16871,7 +16690,7 @@
       const cell = document.createElement("td");
       cell.colSpan = colSpan;
       cell.className = "text-center py-10";
-      cell.style.color = "var(--color-danger, #dc2626)";
+      cell.style.color = "var(--color-error, #dc2626)";
       cell.textContent = t("loadFailed");
       if (message) cell.title = String(message);
       row.appendChild(cell);
@@ -18581,6 +18400,8 @@
       const values = byCost.map((m) => m.cost);
 
       if (!modelChart) {
+        // Axis ink follows the theme, the way the session charts already do.
+        const modelChartInk = sessionChartInk();
         modelChart = createChart(ctx, {
           type: 'bar',
           data: {
@@ -18601,16 +18422,16 @@
             animation: false,
             scales: {
               x: {
-                ticks: { color: '#475569', font: { size: 11 } },
+                ticks: { color: modelChartInk.tick, font: { size: 11 } },
                 grid: { display: false },
               },
               y: {
                 beginAtZero: true,
                 ticks: {
-                  color: '#475569',
+                  color: modelChartInk.tick,
                   callback: (value) => `$${value}`,
                 },
-                grid: { color: 'rgba(226,232,240,0.8)' },
+                grid: { color: modelChartInk.grid },
               },
             },
             plugins: {
@@ -20627,9 +20448,10 @@
       // TASK C: at day granularity (7d / 30d / All Time) the clock time on each tick is
       // noise, so formatQuotaAxisLabel drops it and shows the date only; hour granularity
       // (24h) keeps date+time.
+      const quotaInk = sessionChartInk();
       const xLinearTicks = {
-        ticks: { color: '#475569', maxTicksLimit: 8, callback: (value) => formatQuotaAxisLabel(Number(value) / 1000, granularity) },
-        grid: { color: 'rgba(226,232,240,0.55)' },
+        ticks: { color: quotaInk.tick, maxTicksLimit: 8, callback: (value) => formatQuotaAxisLabel(Number(value) / 1000, granularity) },
+        grid: { color: quotaInk.grid },
         type: 'linear',
       };
       const linearTooltipTitle = (items) => (items[0] ? formatQuotaAxisLabel(Number(items[0].parsed.x) / 1000, granularity) : '');
@@ -20644,7 +20466,7 @@
             maintainAspectRatio: false,
             animation: false,
             interaction: { mode: 'nearest', axis: 'x', intersect: false },
-            scales: { x: xLinearTicks, y: { min: 0, max: 100, ticks: { color: '#475569' }, grid: { color: 'rgba(226,232,240,0.55)' } } },
+            scales: { x: xLinearTicks, y: { min: 0, max: 100, ticks: { color: quotaInk.tick }, grid: { color: quotaInk.grid } } },
             plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { title: linearTooltipTitle } } },
           },
         });
@@ -20662,8 +20484,8 @@
             animation: false,
             interaction: { mode: 'nearest', axis: 'x', intersect: false },
             scales: {
-              x: { type: 'category', ticks: { color: '#475569', autoSkip: true, maxTicksLimit: 8 }, grid: { color: 'rgba(226,232,240,0.55)' } },
-              y: { beginAtZero: true, ticks: { color: '#475569' }, grid: { color: 'rgba(226,232,240,0.55)' } },
+              x: { type: 'category', ticks: { color: quotaInk.tick, autoSkip: true, maxTicksLimit: 8 }, grid: { color: quotaInk.grid } },
+              y: { beginAtZero: true, ticks: { color: quotaInk.tick }, grid: { color: quotaInk.grid } },
             },
             plugins: { legend: { position: 'bottom' } },
           },
@@ -25509,7 +25331,7 @@
       // `top` is the top of the next block, never a baseline: a cursor built out
       // of baselines is how the first cut let 34px digits walk over a 10px line.
       let top = USAGE_REPORT_CARD.padTop;
-      const AS = 0.78; // ascent share of font size, close enough for Fira Sans
+      const AS = 0.78; // ascent share of font size, close enough for the UI stack
 
       const rect = (x, y, w, h, fill, radius, stroke) => ops.push({ k: 'rect', x, y, w, h, fill, r: radius || 0, stroke: stroke || null });
       const text = (x, y, value, style) => ops.push({

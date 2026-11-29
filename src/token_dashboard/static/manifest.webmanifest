@@ -1,6 +1,6 @@
 {
-  "name": "TokenDashboard",
-  "short_name": "TokenDashboard",
+  "name": "Token Dashboard",
+  "short_name": "Token Dashboard",
   "description": "OpenClaw + coding tools usage, cost, and activity.",
   "start_url": "/",
   "scope": "/",
