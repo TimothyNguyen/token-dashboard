@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2.9.0 - 2026-11-29
+
+### Added
+
+- The usage payload now counts, per tool, the messages and the distinct agent sessions behind each period: `total_sessions` and `total_messages` alongside the token and cost totals, plus `messages` and `sessions` on every `by_tool` row. A session that switched models is counted once, so the per-tool session counts never double up, and a tool with no session concept reports `null` rather than `0`.
+- The Overview Tools table reads those counts from the usage payload, and the Messages card tooltip names the session count behind it.
+
+### Changed
+
+- Twenty more parsed tools now carry a session identity — OpenCode, Kilo Code, Cline, Gemini CLI, Antigravity CLI, Zed, Crush, Devin, Muse, MiniMax Code, Freebuff, GitHub Copilot CLI, Grok, Hermes, MiMo, ZCode, Qoder, Qoder CLI, WorkBuddy and OpenClaw — so one run of a coding agent counts as one session across every model it used. Stored rows rebuild from their sources once, because the affected parser versions were raised.
+
 ## 2.8.0 - 2026-11-29
 
 ### Changed

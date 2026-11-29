@@ -7,6 +7,14 @@
   [CHANGELOG.md](https://github.com/TimothyNguyen/token-dashboard/blob/main/docs/development/CHANGELOG.md)，本页面在每节末尾附上对应的 PR。
 - 未收录的版本表示尚未翻译，应用内同样回落英文。
 
+## 2.9.0 - 2026-11-29
+
+### 新增
+
+- 用量统计现在在 Token 与费用之外，按工具统计消息数与去重的智能体会话数：既有期间总计，也有每个工具的计数。一个会话中途更换模型只计一次。
+- 概览页的「工具」表格直接读取这些计数，消息卡会显示该数字覆盖的会话数。
+- 又有二十个工具可以统计会话数，包括 OpenCode、Kilo Code、Cline、Gemini CLI、Antigravity CLI、Zed、Crush、Devin、Copilot CLI、Grok、Hermes、MiMo、ZCode、Qoder、WorkBuddy 与 OpenClaw。
+
 ## 2.8.0 - 2026-11-29
 
 ### 调整
