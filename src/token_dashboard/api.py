@@ -2183,8 +2183,13 @@ def get_quota() -> Dict[str, Any]:
         return dense_quota(seed=_dev_fixture_seed())
     try:
         from .sources.quota import quota_state
+        from .sources.quota.config import config_path
 
-        return _cached_route("/api/quota", "quota_state", quota_state)
+        try:
+            config_revision = config_path().stat().st_mtime_ns
+        except OSError:
+            config_revision = 0
+        return _cached_route("/api/quota", f"quota_state:{config_revision}", quota_state)
     except UsageDatabaseSchemaTooNewError as e:
         # 500, not 503: 503 is the dashboard retry signal, and a database
         # written by a newer build never becomes readable on retry. Fail fast

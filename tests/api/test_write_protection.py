@@ -1,5 +1,6 @@
 """Phase 0a write-protection: loopback + Host/Origin + per-session token gate on mutations."""
 import asyncio
+import os
 
 import pytest
 
@@ -37,6 +38,19 @@ def _deny(method, headers, **kw):
 
 
 # --- safe methods are never gated ------------------------------------------------
+
+def test_quota_cache_key_changes_after_local_cli_consent(tmp_path, monkeypatch):
+    from token_dashboard.sources.quota import config as quota_config
+
+    config = tmp_path / "config.json"
+    config.write_text('{"quota":{"credential_scan":false}}')
+    monkeypatch.setattr(quota_config, "config_path", lambda: config)
+    monkeypatch.setattr(api, "_cached_route", lambda route, key, value: key)
+    before = api.get_quota()
+    config.write_text('{"quota":{"credential_scan":true}}')
+    os.utime(config, ns=(config.stat().st_atime_ns, config.stat().st_mtime_ns + 1_000_000))
+    assert api.get_quota() != before
+
 
 def test_get_is_never_gated():
     assert _deny("GET", _hdrs()) is None
