@@ -7495,6 +7495,7 @@
         expires: 'expires',
         quotaTracking: 'Quota tracking',
         quotaReadOnlyRemote: 'Read-only over remote access.',
+        quotaPairInOmnigent: 'Pair quota controls in Omnigent first.',
         pollInterval: 'Poll every',
         minuteShort: 'min',
         quotaDisabledTitle: 'Quota tracking is off',
@@ -8287,6 +8288,7 @@
         expires: '到期',
         quotaTracking: '额度跟踪',
         quotaReadOnlyRemote: '远程访问为只读模式。',
+        quotaPairInOmnigent: '请先在 Omnigent 中配对配额控制。',
         pollInterval: '轮询间隔',
         minuteShort: '分钟',
         quotaDisabledTitle: '额度跟踪已关闭',
@@ -9080,6 +9082,7 @@
         expires: '期限',
         quotaTracking: 'クォータ追跡',
         quotaReadOnlyRemote: 'リモートアクセスでは読み取り専用です。',
+        quotaPairInOmnigent: '先に Omnigent でクォータ操作をペアリングしてください。',
         pollInterval: 'ポーリング間隔',
         minuteShort: '分',
         quotaDisabledTitle: 'クォータ追跡はオフです',
@@ -9873,6 +9876,7 @@
         expires: '만료',
         quotaTracking: '쿼터 추적',
         quotaReadOnlyRemote: '리모트 접근은 읽기 전용입니다.',
+        quotaPairInOmnigent: '먼저 Omnigent에서 할당량 제어를 페어링하세요.',
         pollInterval: '폴링 간격',
         minuteShort: '분',
         quotaDisabledTitle: '쿼터 추적이 꺼져 있습니다',
@@ -10666,6 +10670,7 @@
         expires: 'expira',
         quotaTracking: 'Seguimiento de cuota',
         quotaReadOnlyRemote: 'Solo lectura mediante acceso remoto.',
+        quotaPairInOmnigent: 'Primero vincula los controles de cuota en Omnigent.',
         pollInterval: 'Consultar cada',
         minuteShort: 'min',
         quotaDisabledTitle: 'El seguimiento de cuota está desactivado',
@@ -11459,6 +11464,7 @@
         expires: 'expira',
         quotaTracking: 'Acompanhamento de cota',
         quotaReadOnlyRemote: 'Somente leitura via acesso remoto.',
+        quotaPairInOmnigent: 'Primeiro, emparelhe os controles de cota no Omnigent.',
         pollInterval: 'Consultar a cada',
         minuteShort: 'min',
         quotaDisabledTitle: 'O acompanhamento de cota está desativado',
@@ -12928,6 +12934,22 @@
       const server = typeof serverOrUrl === 'object' && serverOrUrl?.id ? serverOrUrl : localHost();
       const url = server === serverOrUrl ? urlOrBody : serverOrUrl;
       const body = server === serverOrUrl ? maybeBody : urlOrBody;
+      if (window.parent !== window && new URLSearchParams(location.search).has('omnigent_quota_bridge')
+        && server.id === localHost().id && (url === '/api/quota/consent' || url === '/api/quota/settings')) {
+        return new Promise((resolve, reject) => {
+          const id = crypto.randomUUID();
+          const cleanup = () => { window.removeEventListener('message', receive); clearTimeout(timeout); };
+          const receive = (event) => {
+            if (event.source !== window.parent || event.data?.type !== 'omnigent:quota-result' || event.data.id !== id) return;
+            cleanup();
+            if (event.data.ok) resolve({ saved: true });
+            else { const error = new Error('Pair quota controls in Omnigent.'); error.status = 428; reject(error); }
+          };
+          const timeout = setTimeout(() => { cleanup(); reject(new Error('Quota control response timed out.')); }, 15000);
+          window.addEventListener('message', receive);
+          window.parent.postMessage({ type: 'token-dashboard:quota-write', id, path: url, body }, '*');
+        });
+      }
       for (let attempt = 0; attempt < 2; attempt += 1) {
         let token = csrfTokensByServer.get(server.id) || '';
         if (!token) {
@@ -19246,14 +19268,14 @@
         el.textContent = t('quotaActionSaving');
         return;
       }
-      if (state === 'saved' || state === 'error' || state === 'readonly') {
-        el.style.color = state === 'error' || state === 'readonly' ? '#DC2626' : 'var(--color-muted)';
-        el.textContent = t(state === 'readonly' ? 'quotaReadOnlyRemote' : state === 'error' ? 'quotaActionFailed' : 'quotaActionSaved');
+      if (state === 'saved' || state === 'error' || state === 'readonly' || state === 'pair') {
+        el.style.color = state === 'saved' ? 'var(--color-muted)' : '#DC2626';
+        el.textContent = t(state === 'pair' ? 'quotaPairInOmnigent' : state === 'readonly' ? 'quotaReadOnlyRemote' : state === 'error' ? 'quotaActionFailed' : 'quotaActionSaved');
         quotaActionStatusResetTimer = setTimeout(() => {
           el.style.color = 'var(--color-muted)';
           el.textContent = '';
           quotaActionStatusResetTimer = null;
-        }, state === 'error' || state === 'readonly' ? 4200 : 1800);
+        }, state === 'saved' ? 1800 : 4200);
         return;
       }
       el.style.color = 'var(--color-muted)';
@@ -21310,7 +21332,7 @@
         await postJsonWithCsrf(server, '/api/quota/consent', { [key]: true });
         if (await loadQuota({ force: true })) setQuotaActionStatus('saved');
       } catch (error) {
-        setQuotaActionStatus(error?.status === 403 ? 'readonly' : 'error');
+        setQuotaActionStatus(error?.status === 428 ? 'pair' : error?.status === 403 ? 'readonly' : 'error');
       }
     }
 
@@ -21320,7 +21342,7 @@
         await postJsonWithCsrf(server, '/api/quota/consent', { credential_scan: !!enabled });
         if (await loadQuota({ force: true })) setQuotaActionStatus('saved');
       } catch (error) {
-        setQuotaActionStatus(error?.status === 403 ? 'readonly' : 'error');
+        setQuotaActionStatus(error?.status === 428 ? 'pair' : error?.status === 403 ? 'readonly' : 'error');
       }
     }
 
@@ -21330,7 +21352,7 @@
         await postJsonWithCsrf(server, '/api/quota/settings', { enabled: !!enabled });
         if (await loadQuota({ force: true })) setQuotaActionStatus('saved');
       } catch (error) {
-        setQuotaActionStatus(error?.status === 403 ? 'readonly' : 'error');
+        setQuotaActionStatus(error?.status === 428 ? 'pair' : error?.status === 403 ? 'readonly' : 'error');
       }
     }
 
@@ -21340,7 +21362,7 @@
         await postJsonWithCsrf(server, '/api/quota/settings', { poll_interval_minutes: Number(minutes) });
         if (await loadQuota({ force: true })) setQuotaActionStatus('saved');
       } catch (error) {
-        setQuotaActionStatus(error?.status === 403 ? 'readonly' : 'error');
+        setQuotaActionStatus(error?.status === 428 ? 'pair' : error?.status === 403 ? 'readonly' : 'error');
       }
     }
 

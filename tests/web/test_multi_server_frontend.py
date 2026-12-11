@@ -48,6 +48,41 @@ def _run(tmp_path: Path, name: str, functions: list[str], expression: str, value
 
 
 @needs_node
+def test_embedded_quota_write_uses_parent_bridge_instead_of_remote_csrf(tmp_path):
+    function = extract_js_function(index_source(), "async function postJsonWithCsrf(")
+    script = tmp_path / "quota-bridge.js"
+    script.write_text(
+        """
+const messages = [];
+const handlers = new Map();
+const parent = { postMessage(message) {
+  messages.push(message);
+  handlers.get('message')({ source: parent, data: { type: 'omnigent:quota-result', id: message.id, ok: true } });
+} };
+global.window = { parent, addEventListener: (name, fn) => handlers.set(name, fn), removeEventListener: (name) => handlers.delete(name) };
+global.location = { search: '?omnigent_quota_bridge=1' };
+function localHost() { return { id: 'local' }; }
+"""
+        + function
+        + """
+postJsonWithCsrf({ id: 'local' }, '/api/quota/consent', { credential_scan: true }).then((response) => {
+  process.stdout.write(JSON.stringify({ response, messages }));
+}).catch((error) => { console.error(error); process.exitCode = 1; });
+""",
+        encoding="utf-8",
+    )
+    result = json.loads(run_node(script))
+    assert result["response"] == {"saved": True}
+    assert len(result["messages"]) == 1
+    assert isinstance(result["messages"][0].pop("id"), str)
+    assert result["messages"][0] == {
+        "type": "token-dashboard:quota-write",
+        "path": "/api/quota/consent",
+        "body": {"credential_scan": True},
+    }
+
+
+@needs_node
 def test_usage_merger_identity_sum_and_missing_previous(tmp_path):
     source = index_source()
     function = extract_js_function(source, "function combineUsagePayloads(list) {")
