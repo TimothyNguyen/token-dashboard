@@ -1,12 +1,12 @@
 {
-  "name": "Token Dashboard",
-  "short_name": "Token Dashboard",
+  "name": "Opspace Token Observability",
+  "short_name": "Opspace",
   "description": "OpenClaw + coding tools usage, cost, and activity.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#1E40AF",
+  "background_color": "#ffffff",
+  "theme_color": "#df3c85",
   "icons": [
     {
       "src": "/static/icons/icon-192.png",

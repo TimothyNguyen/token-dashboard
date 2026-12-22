@@ -20,6 +20,11 @@
       "flat",
     ],
     heatColorsMap: {
+      // Opspace host colors: --primary mixed into --background.
+      opspace: {
+        light: ["#FDF3F8", "#FBE4EE", "#F7D0E2", "#F3B9D3", "#EF9EC2", "#EA7EAE", "#E55F9B", "#DF3C85"],
+        dark: ["#1B0E1F", "#2B1228", "#401733", "#591D40", "#76244F", "#982B60", "#B93372", "#DF3C85"],
+      },
       elevated: {
         light: ["#EEF2F7", "#E0E7FF", "#C7D2FE", "#A5B4FC", "#60A5FA", "#3B82F6", "#2563EB", "#1E40AF"],
         dark: ["#172033", "#1E293B", "#1D4ED8", "#2563EB", "#3B82F6", "#60A5FA", "#93C5FD", "#BFDBFE"],
@@ -90,6 +95,10 @@
       },
     },
     chartPaletteMap: {
+      opspace: {
+        light: ["#3B8FF5", "#2272B4", "#2EA65C", "#D4972A", "#8E99A4", "#DF3C85"],
+        dark: ["#3B8FF5", "#2272B4", "#2EA65C", "#D4972A", "#8E99A4", "#DF3C85"],
+      },
       elevated: {
         light: ["#1E40AF", "#3B82F6", "#0F766E", "#F59E0B", "#64748B", "#94A3B8"],
         dark: ["#6366F1", "#8B5CF6", "#10B981", "#06B6D4", "#F59E0B", "#94A3B8"],
@@ -163,6 +172,7 @@
       elevated: { light: "#1E40AF", dark: "#080C14" },
       classic: { light: "#1E40AF", dark: "#080C14" },
       paper: { light: "#F2EBDD", dark: "#18140F" },
+      opspace: { light: "#ffffff", dark: "#0e0b19" },
       liquid: { light: "#EAF4FF", dark: "#0C1629" },
       vibrant: { light: "#EEF4FF", dark: "#0F172A" },
       midnight: { light: "#6366F1", dark: "#1A1530" },

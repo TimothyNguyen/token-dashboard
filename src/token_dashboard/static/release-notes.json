@@ -46,7 +46,7 @@
         {
           "type": "changed",
           "items": [
-            "The dashboard now reads Token Dashboard throughout: page title, sidebar wordmark, heading, install prompt, web app manifest, API title and CLI help. The package name and the token-dashboard command are unchanged.",
+            "The dashboard now reads Opspace Token Observability throughout: page title, sidebar wordmark, heading, install prompt, web app manifest, API title and CLI help. The package name and the token-dashboard command are unchanged.",
             "Typography now uses your system interface font, with a monospaced stack for token and cost values, and no longer downloads fonts from Google Fonts. The optional offline CJK font still works.",
             "Cards, buttons, inputs, tables and charts share one spacing, radius, shadow and focus style, and their colours follow the active theme so dark mode reads consistently.",
             "Token, cost and message counts line up in columns on tabular figures."
@@ -67,7 +67,7 @@
         {
           "type": "fixed",
           "items": [
-            "When Anthropic refuses Claude quota requests from your network, the quota card now says so and confirms your sign-in is fine. Previously it said the sign-in token had expired. If your terminal reaches Anthropic through a proxy, the TokenDashboard service needs that proxy too; the troubleshooting guide shows how to set it.",
+            "When Anthropic refuses Claude quota requests from your network, the quota card now says so and confirms your sign-in is fine. Previously it said the sign-in token had expired. If your terminal reaches Anthropic through a proxy, the Opspace Token Observability service needs that proxy too; the troubleshooting guide shows how to set it.",
             "A quota bar whose reading was taken before its window reset is now greyed out and labelled as older than the reset, instead of showing \"resets soon\" beside an old date."
           ]
         }
@@ -292,7 +292,7 @@
         {
           "type": "added",
           "items": [
-            "If your machine has no Chinese font installed, an optional new script can fetch one for you. It installs Noto Sans SC together with its license into a local folder that never gets committed, keeps whatever you already have if a download fails, and leaves the dashboard's stylesheet alone unless you agree to the change. Font files never become part of the download or the installed package, so this is for running TokenDashboard from source."
+            "If your machine has no Chinese font installed, an optional new script can fetch one for you. It installs Noto Sans SC together with its license into a local folder that never gets committed, keeps whatever you already have if a download fails, and leaves the dashboard's stylesheet alone unless you agree to the change. Font files never become part of the download or the installed package, so this is for running Opspace Token Observability from source."
           ]
         },
         {
@@ -363,10 +363,10 @@
         {
           "type": "added",
           "items": [
-            "Opening an OpenCode session now fills the transcript timeline and the details drawer instead of saying no transcript was stored. TokenDashboard reads OpenCode's database read-only for message metadata (role, time, model, token and character counts, whether a message carries reasoning or tool calls) and tool metadata (name, status, and whether it had arguments). It reads metadata only: your prompts, responses, reasoning and tool output never leave the database.",
+            "Opening an OpenCode session now fills the transcript timeline and the details drawer instead of saying no transcript was stored. Opspace Token Observability reads OpenCode's database read-only for message metadata (role, time, model, token and character counts, whether a message carries reasoning or tool calls) and tool metadata (name, status, and whether it had arguments). It reads metadata only: your prompts, responses, reasoning and tool output never leave the database.",
             "The Sessions tab's client filters show each tool's logo next to its name and drop to just the logo when the row gets tight, so a dozen tools stay in one readable row.",
             "A new architecture page walks a usage event from local client logs through the parsers, the usage database and pricing, and out to the API, the terminal dashboard and the statusline. The quota guide gained a diagram of the background poll and its reset-boundary samples.",
-            "The configuration reference documents 23 TokenDashboard settings that previously existed only in the code, covering background warming, sessions and parsing, quota polling, the terminal dashboard and update checks.",
+            "The configuration reference documents 23 Opspace Token Observability settings that previously existed only in the code, covering background warming, sessions and parsing, quota polling, the terminal dashboard and update checks.",
             "All six READMEs now carry the CI status and the current PyPI version.",
             "New pull requests start from a template with a testing section and a checklist, and pytest moved into the dev requirements so one install covers the whole suite.",
             "The OpenAPI schema at /openapi.json describes itself with a version, licence and six tags; every route carries a tag and most carry a one-line summary.",
@@ -428,7 +428,7 @@
         {
           "type": "added",
           "items": [
-            "Freebuff Desktop is now a usage source. TokenDashboard reads the desktop app's per-project SQLite store, counting every assistant turn plus the autonomous mission loop's own model calls, and splits cached input and reasoning out of the token buckets the way the app records them. Turns routed to the claude-code or codex harness are skipped, since that usage already arrives as Claude Code and Codex. Freebuff sells an hour of a model rather than billing per token, so the cost shown is an API-equivalent estimate, not a bill.",
+            "Freebuff Desktop is now a usage source. Opspace Token Observability reads the desktop app's per-project SQLite store, counting every assistant turn plus the autonomous mission loop's own model calls, and splits cached input and reasoning out of the token buckets the way the app records them. Turns routed to the claude-code or codex harness are skipped, since that usage already arrives as Claude Code and Codex. Freebuff sells an hour of a model rather than billing per token, so the cost shown is an API-equivalent estimate, not a bill.",
             "The dashboard loads Tailwind CSS, Chart.js, Three.js and Flatpickr from the package instead of a CDN, so it renders the same with no network at all. Google Fonts stays remote. Load order and behaviour are unchanged, and the library files are cached by your browser for a year exactly as they were from the CDNs."
           ]
         },
@@ -533,7 +533,7 @@
           "items": [
             "Settings opens as a modal over the page from its sidebar trigger, and both Settings and What's New keep one copy each instead of a header and a sidebar twin.",
             "Light mode is no longer dark-mode paint with a light wall. The redesign's hardcoded surfaces are mapped to the theme tokens, so cards, the KPI grid, the drawer and the scrollbar follow the selected style theme. Every visible string was measured rather than eyeballed: no text in the dashboard falls below WCAG AA (4.5:1) in light mode or dark.",
-            "The energy/kWh estimate is gone. Its Joules-per-token coefficients cited a research note outside the repository, and the model matcher that fed them priced Kimi as llama-405b; TokenDashboard does not publish numbers it cannot source. Cost is the proxy that was always there.",
+            "The energy/kWh estimate is gone. Its Joules-per-token coefficients cited a research note outside the repository, and the model matcher that fed them priced Kimi as llama-405b; Opspace Token Observability does not publish numbers it cannot source. Cost is the proxy that was always there.",
             "The version strings in the sidebar and header are read from the running package instead of hardcoded literals that were already stale when written.",
             "The Z.ai quota card wears the ZCode mark instead of the grey letter tile: the poll already reads the Z.ai key out of the ZCode CLI's own config, so the provider table maps zai onto the ZCode entry already in the package rather than shipping a second copy of the same glyph. The card keeps its own heading, so it still reads Z.ai.",
             "A bare token-dashboard prints a one-screen command card -- eleven verbs in four groups, each with one line -- instead of the full flag reference. --help is still the whole reference and still lists every flag, but the usage line is now one line and the flags arrive in sections whose heading names every verb that reads them, so twelve flags stop each repeating a For token-dashboard quota consent line. An error prints the same short usage."
@@ -556,7 +556,7 @@
           "type": "added",
           "items": [
             "A server can hold several addresses. Settings keeps one entry per machine with a row per address, reads it through the quickest address the browser is allowed to use, and moves to the next one when an address is dead, so adding a second address no longer counts the same tokens twice.",
-            "An address is checked before it is stored: one that does not answer, or answers as a different TokenDashboard, is refused where it is typed and names the machine that owns it, and an address a browser provably cannot read is labelled blocked with the rule that blocks it rather than merged."
+            "An address is checked before it is stored: one that does not answer, or answers as a different Opspace Token Observability, is refused where it is typed and names the machine that owns it, and an address a browser provably cannot read is labelled blocked with the rule that blocks it rather than merged."
           ]
         },
         {
@@ -571,7 +571,7 @@
           "items": [
             "On the TUI period views the [ / ] / 0 keys step by whole calendar periods: one press on the month view shows the entire previous month rather than the same month one day shorter, the week view steps a full Mon-Sun week and the year view a full calendar year.",
             "Three TUI follow-ups from the same review: textual is pinned to 8.x, the quota disabled-poll note paints yellow instead of a literal [warn] tag, and the database status read moved off the event loop so a slow database cannot stall key handling.",
-            "Pinned Qoder CLI models are counted. Setting a model in the Qoder settings file used to silence the whole source; TokenDashboard now reads each model's context window from the CLI's own run logs, or from the --context-window a session declared, and recovers the tokens the CLI zero-fills. A model with no window evidence anywhere is named in a warning instead of vanishing.",
+            "Pinned Qoder CLI models are counted. Setting a model in the Qoder settings file used to silence the whole source; Opspace Token Observability now reads each model's context window from the CLI's own run logs, or from the --context-window a session declared, and recovers the tokens the CLI zero-fills. A model with no window evidence anywhere is named in a warning instead of vanishing.",
             "Antigravity usage from agy 1.2.x is counted. That CLI writes no row timestamp, and an undated row never reached the usage store, so rows are now dated from the latest step they reference."
           ]
         }
@@ -611,7 +611,7 @@
         {
           "type": "added",
           "items": [
-            "Claude Code limit resets now show on the Quota tab, in the same Reset Credits block the Codex card uses. Each reset lists its expiry under the install that holds it, and TokenDashboard only reads them: spending one still happens in Claude Code."
+            "Claude Code limit resets now show on the Quota tab, in the same Reset Credits block the Codex card uses. Each reset lists its expiry under the install that holds it, and Opspace Token Observability only reads them: spending one still happens in Claude Code."
           ]
         }
       ]
@@ -953,7 +953,7 @@
           "type": "added",
           "items": [
             "Added Session Explorer support for Antigravity CLI, Cline, Grok Build, Hermes, Kilo Code, and omp, with per-turn usage and active time.",
-            "Added a Servers tab for comparing configured TokenDashboard instances and collapsible per-tool session panels.",
+            "Added a Servers tab for comparing configured Opspace Token Observability instances and collapsible per-tool session panels.",
             "Refresh now reports source-level additions, updates, removals, and unchanged rows from incremental scans."
           ]
         },
@@ -1049,7 +1049,7 @@
         {
           "type": "added",
           "items": [
-            "Reasonix is now a tracked source. TokenDashboard reads its per-request stats and session logs from ~/.reasonix (or $REASONIX_HOME), pricing each provider/model pair through the usual pricing database.",
+            "Reasonix is now a tracked source. Opspace Token Observability reads its per-request stats and session logs from ~/.reasonix (or $REASONIX_HOME), pricing each provider/model pair through the usual pricing database.",
             "Sessions can now use a step duration the tool measured itself rather than inferring one from the gap between events, so idle time between an answer and your next prompt is excluded outright."
           ]
         },
@@ -1180,7 +1180,7 @@
         {
           "type": "fixed",
           "items": [
-            "Enabled same-tailnet Tailscale Serve dashboards to combine TokenDashboard servers without manual CORS setup while keeping remote writes blocked.",
+            "Enabled same-tailnet Tailscale Serve dashboards to combine Opspace Token Observability servers without manual CORS setup while keeping remote writes blocked.",
             "Synchronized today's Profile Activity totals, removed duplicate tool-icon transfers, and kept long themed pages visually continuous."
           ]
         }

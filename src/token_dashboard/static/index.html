@@ -3,9 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1E40AF" />
-  <title>Token Dashboard</title>
+  <meta name="theme-color" content="#df3c85" />
+  <title>Opspace Token Observability</title>
+  <meta name="application-name" content="Opspace" />
+  <meta name="apple-mobile-web-app-title" content="Opspace" />
+  <meta name="description" content="Opspace token usage, cost and quota observability." />
 
+  <script>
+    // themes.css swaps the default theme's colors for Opspace's, embedded or opened directly.
+    document.documentElement.dataset.opspace = '';
+  </script>
   <script>
     window.TOKEN_DASHBOARD_BASE_PATH = (() => {
       const configured = "__TOKEN_DASHBOARD_BASE_PATH__";
@@ -28,6 +35,8 @@
     }
     document.write(`<link rel="manifest" href="${window.tokenDashboardAssetWithBase('/manifest.webmanifest')}" />`);
     document.write(`<link rel="icon" href="${window.tokenDashboardPath('/static/icons/icon-192.png')}" sizes="192x192" />`);
+    document.write(`<link rel="icon" type="image/svg+xml" href="${window.tokenDashboardPath('/static/icons/favicon.svg')}" />`);
+    document.write(`<link rel="apple-touch-icon" href="${window.tokenDashboardPath('/static/icons/apple-touch-icon.png')}" />`);
   </script>
 
   <!-- No webfont is requested: both stacks are built from faces the platform
@@ -3166,11 +3175,11 @@
     <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--color-border);">
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style="border: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-text) 4%, transparent);">
-          <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="Token Dashboard logo" width="28" height="28" style="display:block; width:28px; height:28px; object-fit:contain;" />`);</script>
+          <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="Opspace logo" width="28" height="28" style="display:block; width:28px; height:28px; object-fit:contain;" />`);</script>
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-sm tracking-tight font-mono" style="color: var(--color-text);">Token Dashboard</span>
+            <span class="font-extrabold text-sm tracking-tight font-mono" style="color: var(--color-text);">Opspace</span>
             <span class="text-[9px] font-bold px-1.5 py-0.2 rounded font-mono" style="background: color-mix(in srgb, var(--color-text) 7%, transparent); color: var(--color-muted); border: 1px solid var(--color-border);" data-app-version>v—</span>
           </div>
           <span class="text-[10px]" style="color: var(--color-muted);" data-i18n="brandTag">Agent Observability</span>
@@ -3229,7 +3238,7 @@
         <span data-i18n="whatsNew">What's new</span>
         <span id="releaseNotesVersion" class="ml-auto text-[10px] mono" style="color: var(--color-muted); font-weight:700;">v—</span>
       </button>
-      <button id="sidebarSettingsBtn" class="sidebar-nav-item w-full !text-left" type="button" onclick="openSettingsModal()" data-i18n-title="configureSettings" title="Configure Token Dashboard settings and servers" aria-controls="settingsPanel" aria-expanded="false">
+      <button id="sidebarSettingsBtn" class="sidebar-nav-item w-full !text-left" type="button" onclick="openSettingsModal()" data-i18n-title="configureSettings" title="Configure Opspace Token Observability settings and servers" aria-controls="settingsPanel" aria-expanded="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-purple-400"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l-2.86 2.86A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1.4 1.6H9.55a1.7 1.7 0 0 0-1.08-1.66 1.7 1.7 0 0 0-1.88.34l-2.86-2.86A1.7 1.7 0 0 0 4.07 15a1.7 1.7 0 0 0-1.77-1.4V9.55a1.7 1.7 0 0 0 1.66-1.08 1.7 1.7 0 0 0-.34-1.88l2.86-2.86A1.7 1.7 0 0 0 8.36 4.07 1.7 1.7 0 0 0 9.76 2.3h4.05a1.7 1.7 0 0 0 1.08 1.66 1.7 1.7 0 0 0 1.88-.34l2.86 2.86a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.77 1.4v4.05A1.7 1.7 0 0 0 19.4 15Z"/></svg>
         <span data-i18n="settings">Settings</span>
         <span id="updateDot" class="update-dot" hidden aria-hidden="true"></span>
@@ -3253,12 +3262,12 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
           </button>
           <div class="h-11 w-11 flex items-center justify-center">
-            <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="Token Dashboard logo" width="44" height="44" style="display:block; width:44px; height:44px; object-fit:contain;" />`);</script>
+            <script>document.write(`<img src="${window.tokenDashboardPath('/static/icons/logo.png')}" alt="Opspace logo" width="44" height="44" style="display:block; width:44px; height:44px; object-fit:contain;" />`);</script>
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="flex items-center gap-2">
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mono text-slate-900 dark:text-white">Token Dashboard</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mono text-slate-900 dark:text-white">Opspace Token Observability</h1>
                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded font-mono" style="background: color-mix(in srgb, var(--color-text) 7%, transparent); color: var(--color-muted); border: 1px solid var(--color-border);" data-app-version>v—</span>
               </div>
             </div>
@@ -6211,7 +6220,7 @@
         <div>
           <p class="release-notes-eyebrow mono" data-i18n="releaseNotes">Release notes</p>
           <h2 id="releaseNotesTitle" class="release-notes-title" data-i18n="whatsNew">What's new</h2>
-          <p class="release-notes-intro" data-i18n="releaseNotesIntro">A concise record of what changed in each Token Dashboard release.</p>
+          <p class="release-notes-intro" data-i18n="releaseNotesIntro">A concise record of what changed in each Opspace Token Observability release.</p>
         </div>
         <button id="releaseNotesClose" class="release-notes-close" type="button" aria-label="Close release notes">
           <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -6362,7 +6371,7 @@
                       </button>
                     </div>
                   </div>
-                  <button id="installBtn" class="btn btn-ghost settings-install" type="button" style="display:none;" data-i18n-title="installApp" data-i18n-aria="installApp" aria-label="Install Token Dashboard as an app">
+                  <button id="installBtn" class="btn btn-ghost settings-install" type="button" style="display:none;" data-i18n-title="installApp" data-i18n-aria="installApp" aria-label="Install Opspace Token Observability as an app">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <span data-i18n="install">Install</span>
                   </button>
@@ -7217,6 +7226,7 @@
     let HEAT_COLORS = [...HEAT_COLORS_LIGHT];
 
     function getHeatColors(uiTheme, dark) {
+      if (uiTheme === 'paper' && typeof document !== 'undefined' && document.documentElement?.dataset?.opspace !== undefined) uiTheme = 'opspace';
       const heatColorsMap = THEME_CONFIG.heatColorsMap || {};
       const entry = heatColorsMap[uiTheme] || heatColorsMap.elevated || {
         light: DEFAULT_HEAT_COLORS_LIGHT,
@@ -7238,6 +7248,7 @@
     }
 
     function getChartPalette(theme = document.documentElement.dataset.uiTheme || 'elevated', dark = isDark()) {
+      if (theme === 'paper' && typeof document !== 'undefined' && document.documentElement?.dataset?.opspace !== undefined) theme = 'opspace';
       const chartPaletteMap = THEME_CONFIG.chartPaletteMap || {};
       const entry = chartPaletteMap[theme] || chartPaletteMap.elevated || {
         light: ['#1E40AF','#3B82F6','#0F766E','#F59E0B','#64748B','#94A3B8'],
@@ -7247,6 +7258,7 @@
     }
 
     function getThemeMetaColor(theme = document.documentElement.dataset.uiTheme || 'elevated', dark = isDark()) {
+      if (theme === 'paper' && typeof document !== 'undefined' && document.documentElement?.dataset?.opspace !== undefined) theme = 'opspace';
       const themeMetaColors = THEME_CONFIG.themeMetaColors || {};
       const entry = themeMetaColors[theme] || themeMetaColors.elevated || { light: '#1E40AF', dark: '#0F172A' };
       return dark ? entry.dark : entry.light;
@@ -7274,7 +7286,7 @@
         updatePanelTitle: 'Self-update',
         updateEnrollPrompt: 'Enter the pairing code from `token-dashboard update-enroll` on this machine:',
         updateEnrollBtn: 'Authorize',
-        updateBusy: 'Updating… Token Dashboard will briefly disconnect. You can leave this page open.',
+        updateBusy: 'Updating… Opspace Token Observability will briefly disconnect. You can leave this page open.',
         updateReconnect: 'Restarting the service…',
         updateDone: 'Updated to {version}. Refresh to finish.',
         updateRefreshPage: 'Refresh now',
@@ -7383,11 +7395,11 @@
         serverInlineCancel: 'Cancel',
         serverRenameEmpty: 'A host needs a name.',
         serverRouteBlockedMixed: 'This page is HTTPS, so the browser refuses a plain-HTTP address.',
-        serverRouteBlockedOrigin: 'This page\u2019s address is not one Token Dashboard admits as a cross-origin reader, so the browser refuses it. Opening the dashboard at http://127.0.0.1:<port> can read everything.',
-        serverRouteWrongDaemon: 'Not this Token Dashboard',
-        serverRouteWrongDaemonTip: 'A different Token Dashboard answers here. Remove and re-add the host if its machine was re-imaged.',
-        serverHostAllRoutesWrongDaemon: 'Every address of this host answers as a different Token Dashboard. If that machine was rebuilt, remove it and add it again.',
-        serverIdentityUnknownNote: 'This Token Dashboard does not identify itself, so it cannot be checked against the others. Updating it would let it be.',
+        serverRouteBlockedOrigin: 'This page\u2019s address is not one Opspace Token Observability admits as a cross-origin reader, so the browser refuses it. Opening the dashboard at http://127.0.0.1:<port> can read everything.',
+        serverRouteWrongDaemon: 'Not this Opspace Token Observability',
+        serverRouteWrongDaemonTip: 'A different Opspace Token Observability answers here. Remove and re-add the host if its machine was re-imaged.',
+        serverHostAllRoutesWrongDaemon: 'Every address of this host answers as a different Opspace Token Observability. If that machine was rebuilt, remove it and add it again.',
+        serverIdentityUnknownNote: 'This Opspace Token Observability does not identify itself, so it cannot be checked against the others. Updating it would let it be.',
         serverIdentityUnavailable: 'This host\u2019s identity is unavailable. Check its daemon log.',
         serverRouteReasonFastest: 'Fastest usable route',
         serverRouteReasonPinned: 'Pinned by you',
@@ -7407,7 +7419,7 @@
         serverAddedUnverified: 'Saved {name}. It has not answered yet.',
         serverMergeNotice: 'Merged {b} into {a}. Both routes are kept.',
         serverMergeNoticeDismiss: 'Dismiss',
-        serverTestFingerprintError: 'This address is reachable, but it is not a Token Dashboard server.',
+        serverTestFingerprintError: 'This address is reachable, but it is not a Opspace Token Observability server.',
         serverInvalidUrl: 'Enter a host address, e.g. host:55423 or https://host/token-dashboard',
         serverAdded: 'Added {name}.',
         serverStatusIdle: 'Not checked',
@@ -7421,7 +7433,7 @@
         themeLight: 'Light',
         themeDark: 'Dark',
         install: 'Install',
-        installApp: 'Install Token Dashboard as an app',
+        installApp: 'Install Opspace Token Observability as an app',
         styleTheme: 'Style',
         styleClassic: 'Classic',
         styleElevated: 'Elevated',
@@ -7444,7 +7456,7 @@
         whatsNew: 'What\'s new',
         menu: 'Menu',
         releaseNotes: 'Release notes',
-        releaseNotesIntro: 'A concise record of what changed in each Token Dashboard release.',
+        releaseNotesIntro: 'A concise record of what changed in each Opspace Token Observability release.',
         releaseNotesUnavailable: 'Release notes are unavailable right now.',
         closeReleaseNotes: 'Close release notes',
         viewFullChangelog: 'View full changelog',
@@ -7487,7 +7499,7 @@
         enableQuotaApi: 'Enable live polling',
         enableQuotaCredentialScan: 'Allow local credential reads',
         quotaCredentialScan: 'Allow local credential reads',
-        quotaCredentialConsent: 'Before live polling, allow Token Dashboard to read only the listed native CLI auth/config files, OpenCode auth/provider config, and CC Switch provider records. Logs and arbitrary files are never scanned.',
+        quotaCredentialConsent: 'Before live polling, allow Opspace Token Observability to read only the listed native CLI auth/config files, OpenCode auth/provider config, and CC Switch provider records. Logs and arbitrary files are never scanned.',
         quotaConsentLeadCodex: 'Quota is currently read from local Codex logs: 5-hour and weekly windows only, updated only when you use Codex (so it can lag). Enable live polling for fresh data plus reset credits — it uses {endpoint} with your existing sign-in from {path}, read-only.',
         quotaConsentLeadOther: 'No quota data without this — {provider} has no local fallback. Live polling uses {endpoint} with your existing sign-in from {path}, read-only.',
         resetCredits: 'Reset Credits',
@@ -7495,7 +7507,7 @@
         expires: 'expires',
         quotaTracking: 'Quota tracking',
         quotaReadOnlyRemote: 'Read-only over remote access.',
-        quotaPairInOmnigent: 'Pair quota controls in Omnigent first.',
+        quotaPairInOmnigent: 'Pair quota controls in Opspace first.',
         pollInterval: 'Poll every',
         minuteShort: 'min',
         quotaDisabledTitle: 'Quota tracking is off',
@@ -7516,8 +7528,8 @@
         quotaAllHidden: 'All providers hidden — enable one from the Show menu.',
         consumptionUnitDay: '% of window consumed per day',
         consumptionUnitHour: '% of window consumed per hour',
-        quotaStaleToken: 'Sign-in token expired — open {app} once to refresh it. Token Dashboard never refreshes tokens itself.',
-        quotaNetworkBlocked: 'The {app} quota API refused requests from this network (HTTP 403), usually a region block. Your sign-in is fine; if you use a proxy, the Token Dashboard service needs it too.',
+        quotaStaleToken: 'Sign-in token expired — open {app} once to refresh it. Opspace Token Observability never refreshes tokens itself.',
+        quotaNetworkBlocked: 'The {app} quota API refused requests from this network (HTTP 403), usually a region block. Your sign-in is fine; if you use a proxy, the Opspace Token Observability service needs it too.',
         quotaResetAfterReading: 'reset {time} · reading taken before the reset',
         quotaProviderIssue: 'Unable to refresh quota ({status}). Last checked {time}.',
         quotaUpdatedAgo: 'Updated {time}',
@@ -8033,7 +8045,7 @@
         closeSessionInspector: 'Close session inspector',
         closeSettings: 'Close settings',
         viewWhatsNew: "View what's new and release notes",
-        configureSettings: 'Configure Token Dashboard settings and servers',
+        configureSettings: 'Configure Opspace Token Observability settings and servers',
         toggleLightDark: 'Toggle Light / Dark mode',
         liveTokenUpdate: 'Live token update',
         turnTrendDesc: 'Turn Trend shows the breakdown of input, cache reads, output, and reasoning tokens consumed during each sequential turn.',
@@ -8067,7 +8079,7 @@
         updatePanelTitle: '应用更新',
         updateEnrollPrompt: '请输入本机终端运行 `token-dashboard update-enroll` 显示的配对码：',
         updateEnrollBtn: '授权',
-        updateBusy: '正在更新……Token Dashboard 将短暂断开连接，您可以保持此页面打开。',
+        updateBusy: '正在更新……Opspace Token Observability 将短暂断开连接，您可以保持此页面打开。',
         updateReconnect: '正在重启服务……',
         updateDone: '已更新到 {version}，刷新以完成。',
         updateRefreshPage: '立即刷新',
@@ -8176,11 +8188,11 @@
         serverInlineCancel: '取消',
         serverRenameEmpty: '主机需要名称。',
         serverRouteBlockedMixed: '当前页面是 HTTPS，浏览器会拒绝纯 HTTP 地址。',
-        serverRouteBlockedOrigin: '当前页面的地址不被 Token Dashboard 接受为跨源读取方，浏览器会拒绝。改用 http://127.0.0.1:<端口> 打开即可读取所有服务。',
-        serverRouteWrongDaemon: '不是这个 Token Dashboard',
-        serverRouteWrongDaemonTip: '该地址响应的是另一个 Token Dashboard。如果这台机器重装过，请删除后重新添加。',
-        serverHostAllRoutesWrongDaemon: '该主机的所有地址都响应为另一个 Token Dashboard。如果这台机器已重建，请删除后重新添加。',
-        serverIdentityUnknownNote: '这个 Token Dashboard 不提供标识，因此无法与其他服务核对。更新后即可。',
+        serverRouteBlockedOrigin: '当前页面的地址不被 Opspace Token Observability 接受为跨源读取方，浏览器会拒绝。改用 http://127.0.0.1:<端口> 打开即可读取所有服务。',
+        serverRouteWrongDaemon: '不是这个 Opspace Token Observability',
+        serverRouteWrongDaemonTip: '该地址响应的是另一个 Opspace Token Observability。如果这台机器重装过，请删除后重新添加。',
+        serverHostAllRoutesWrongDaemon: '该主机的所有地址都响应为另一个 Opspace Token Observability。如果这台机器已重建，请删除后重新添加。',
+        serverIdentityUnknownNote: '这个 Opspace Token Observability 不提供标识，因此无法与其他服务核对。更新后即可。',
         serverIdentityUnavailable: '无法获取该主机的标识，请查看其守护进程日志。',
         serverRouteReasonFastest: '最快的可用地址',
         serverRouteReasonPinned: '由您固定',
@@ -8200,7 +8212,7 @@
         serverAddedUnverified: '已保存 {name}，但尚未连接成功。',
         serverMergeNotice: '已将 {b} 合并到 {a}，两个地址都保留。',
         serverMergeNoticeDismiss: '忽略',
-        serverTestFingerprintError: '此地址可以访问，但不是 Token Dashboard 服务器。',
+        serverTestFingerprintError: '此地址可以访问，但不是 Opspace Token Observability 服务器。',
         serverInvalidUrl: '请输入主机地址，例如 主机:55423 或 https://主机/token-dashboard',
         serverAdded: '已添加 {name}。',
         serverStatusIdle: '尚未检查',
@@ -8214,7 +8226,7 @@
         themeLight: '浅色',
         themeDark: '深色',
         install: '安装',
-        installApp: '将 Token Dashboard 安装为应用',
+        installApp: '将 Opspace Token Observability 安装为应用',
         styleTheme: '样式',
         styleClassic: '经典',
         styleElevated: '浮层',
@@ -8237,7 +8249,7 @@
         whatsNew: '更新动态',
         menu: '菜单',
         releaseNotes: '更新日志',
-        releaseNotesIntro: '简要记录每个 Token Dashboard 版本带来的变化。',
+        releaseNotesIntro: '简要记录每个 Opspace Token Observability 版本带来的变化。',
         releaseNotesUnavailable: '暂时无法加载更新日志。',
         closeReleaseNotes: '关闭更新日志',
         viewFullChangelog: '查看完整更新日志',
@@ -8280,7 +8292,7 @@
         enableQuotaApi: '启用实时轮询',
         enableQuotaCredentialScan: '允许读取本地凭据',
         quotaCredentialScan: '允许读取本地凭据',
-        quotaCredentialConsent: '实时轮询前，请允许 Token Dashboard 仅读取列出的 CLI 认证/配置文件、OpenCode 认证与供应商配置，以及 CC Switch 供应商记录。不会扫描日志或任意文件。',
+        quotaCredentialConsent: '实时轮询前，请允许 Opspace Token Observability 仅读取列出的 CLI 认证/配置文件、OpenCode 认证与供应商配置，以及 CC Switch 供应商记录。不会扫描日志或任意文件。',
         quotaConsentLeadCodex: '当前额度读取自本地 Codex 日志：仅 5 小时和每周窗口，且仅在使用 Codex 时更新（可能滞后）。开启实时轮询可获得最新数据和重置点数 — 使用 {endpoint}，凭据来自本地已有登录 {path}，只读。',
         quotaConsentLeadOther: '不开启则没有任何额度数据 — {provider} 没有本地数据来源。实时轮询使用 {endpoint}，凭据来自本地已有登录 {path}，只读。',
         resetCredits: '重置额度',
@@ -8288,7 +8300,7 @@
         expires: '到期',
         quotaTracking: '额度跟踪',
         quotaReadOnlyRemote: '远程访问为只读模式。',
-        quotaPairInOmnigent: '请先在 Omnigent 中配对配额控制。',
+        quotaPairInOmnigent: '请先在 Opspace 中配对配额控制。',
         pollInterval: '轮询间隔',
         minuteShort: '分钟',
         quotaDisabledTitle: '额度跟踪已关闭',
@@ -8309,8 +8321,8 @@
         quotaAllHidden: '已隐藏全部提供方 — 从“显示”菜单启用。',
         consumptionUnitDay: '每天消耗的窗口百分比',
         consumptionUnitHour: '每小时消耗的窗口百分比',
-        quotaStaleToken: '登录令牌已过期 — 请打开一次 {app} 以刷新它。Token Dashboard 不会自动刷新令牌。',
-        quotaNetworkBlocked: '{app} 的额度接口拒绝了来自当前网络的请求（HTTP 403），通常是地区限制，与登录无关。如果你通过代理访问，Token Dashboard 服务也需要使用该代理。',
+        quotaStaleToken: '登录令牌已过期 — 请打开一次 {app} 以刷新它。Opspace Token Observability 不会自动刷新令牌。',
+        quotaNetworkBlocked: '{app} 的额度接口拒绝了来自当前网络的请求（HTTP 403），通常是地区限制，与登录无关。如果你通过代理访问，Opspace Token Observability 服务也需要使用该代理。',
         quotaResetAfterReading: '已于 {time} 重置 · 该读数早于此次重置',
         quotaProviderIssue: '无法刷新额度（{status}）。上次检查时间：{time}。',
         quotaUpdatedAgo: '更新于 {time}',
@@ -8826,7 +8838,7 @@
         closeSessionInspector: '关闭会话检查器',
         closeSettings: '关闭设置',
         viewWhatsNew: '查看新功能和发布说明',
-        configureSettings: '配置 Token Dashboard 设置和服务器',
+        configureSettings: '配置 Opspace Token Observability 设置和服务器',
         toggleLightDark: '切换浅色/深色模式',
         liveTokenUpdate: '实时 token 更新',
         turnTrendDesc: '轮次趋势显示每个顺序轮次中消耗的输入、缓存读取、输出和推理 token 的细分。',
@@ -8861,7 +8873,7 @@
         updatePanelTitle: 'アプリの更新',
         updateEnrollPrompt: 'このマシンの端末で `token-dashboard update-enroll` が表示したペアリングコードを入力してください：',
         updateEnrollBtn: '認証',
-        updateBusy: '更新中… Token Dashboard は一時的に切断されます。このページを開いたままにできます。',
+        updateBusy: '更新中… Opspace Token Observability は一時的に切断されます。このページを開いたままにできます。',
         updateReconnect: 'サービス再起動中…',
         updateDone: '{version} に更新しました。リロードして完了してください。',
         updateRefreshPage: '今すぐリロード',
@@ -8970,11 +8982,11 @@
         serverInlineCancel: 'キャンセル',
         serverRenameEmpty: 'ホストには名前が必要です。',
         serverRouteBlockedMixed: 'このページは HTTPS のため、ブラウザが plain-HTTP 地址を拒否します。',
-        serverRouteBlockedOrigin: 'このページのアドレスは Token Dashboard が認める読み取り元ではないため、ブラウザが拒否します。http://127.0.0.1:<port> で開くと全て読み取れます。',
-        serverRouteWrongDaemon: 'この Token Dashboard ではありません',
-        serverRouteWrongDaemonTip: '別の Token Dashboard が応答しています。マシンを作り直した場合は削除して再登録してください。',
-        serverHostAllRoutesWrongDaemon: 'このホストのすべてのアドレスが別の Token Dashboard として応答します。作り直した場合は削除して再登録してください。',
-        serverIdentityUnknownNote: 'この Token Dashboard は身元を返さないため、他と照合できません。更新すると可能になります。',
+        serverRouteBlockedOrigin: 'このページのアドレスは Opspace Token Observability が認める読み取り元ではないため、ブラウザが拒否します。http://127.0.0.1:<port> で開くと全て読み取れます。',
+        serverRouteWrongDaemon: 'この Opspace Token Observability ではありません',
+        serverRouteWrongDaemonTip: '別の Opspace Token Observability が応答しています。マシンを作り直した場合は削除して再登録してください。',
+        serverHostAllRoutesWrongDaemon: 'このホストのすべてのアドレスが別の Opspace Token Observability として応答します。作り直した場合は削除して再登録してください。',
+        serverIdentityUnknownNote: 'この Opspace Token Observability は身元を返さないため、他と照合できません。更新すると可能になります。',
         serverIdentityUnavailable: 'このホストの身元を取得できません。デーモンのログを確認してください。',
         serverRouteReasonFastest: '最速の利用可能な経路',
         serverRouteReasonPinned: '手動で固定',
@@ -8994,7 +9006,7 @@
         serverAddedUnverified: '{name} を保存しました。まだ応答していません。',
         serverMergeNotice: '{b} を {a} に統合しました。両方の経路を残しています。',
         serverMergeNoticeDismiss: '閉じる',
-        serverTestFingerprintError: 'このアドレスには接続できますが、Token Dashboard サーバーではありません。',
+        serverTestFingerprintError: 'このアドレスには接続できますが、Opspace Token Observability サーバーではありません。',
         serverInvalidUrl: 'ホストのアドレスを入力してください。例: host:55423 または https://host/token-dashboard',
         serverAdded: '{name} を追加しました。',
         serverStatusIdle: '未確認',
@@ -9008,7 +9020,7 @@
         themeLight: 'ライト',
         themeDark: 'ダーク',
         install: 'インストール',
-        installApp: 'Token Dashboard をアプリとしてインストール',
+        installApp: 'Opspace Token Observability をアプリとしてインストール',
         styleTheme: 'スタイル',
         styleClassic: 'クラシック',
         styleElevated: 'エレベーション',
@@ -9031,7 +9043,7 @@
         whatsNew: '新着情報',
         menu: 'メニュー',
         releaseNotes: 'リリースノート',
-        releaseNotesIntro: '各 Token Dashboard リリースの変更点を簡潔に記録しています。',
+        releaseNotesIntro: '各 Opspace Token Observability リリースの変更点を簡潔に記録しています。',
         releaseNotesUnavailable: 'リリースノートは一時的に表示できません。',
         closeReleaseNotes: 'リリースノートを閉じる',
         viewFullChangelog: '完全な変更履歴を表示',
@@ -9074,7 +9086,7 @@
         enableQuotaApi: 'ライブポーリングを有効化',
         enableQuotaCredentialScan: 'ローカル認証情報の読み取りを許可',
         quotaCredentialScan: 'ローカル認証情報の読み取りを許可',
-        quotaCredentialConsent: 'ライブポーリングの前に、Token Dashboard が列挙されたネイティブ CLI の認証/設定ファイル、OpenCode の認証/プロバイダー設定、CC Switch のプロバイダー記録のみを読み取ることを許可してください。ログやその他のファイルはスキャンされません。',
+        quotaCredentialConsent: 'ライブポーリングの前に、Opspace Token Observability が列挙されたネイティブ CLI の認証/設定ファイル、OpenCode の認証/プロバイダー設定、CC Switch のプロバイダー記録のみを読み取ることを許可してください。ログやその他のファイルはスキャンされません。',
         quotaConsentLeadCodex: '現在、クォータはローカルの Codex ログから読み取られています：5 時間ウィンドウと週次ウィンドウのみで、Codex を使用したときのみ更新されます（遅れが生じる場合があります）。ライブポーリングを有効にすると、最新のデータとリセットクレジットを取得できます — 既存のサインイン（{path}）を使用して {endpoint} を呼び出し、読み取り専用です。',
         quotaConsentLeadOther: 'これを有効にしないとクォータデータは取得できません — {provider} にはローカルフォールバックがありません。ライブポーリングは既存のサインイン（{path}）を使用して {endpoint} を呼び出し、読み取り専用です。',
         resetCredits: 'クレジットをリセット',
@@ -9082,7 +9094,7 @@
         expires: '期限',
         quotaTracking: 'クォータ追跡',
         quotaReadOnlyRemote: 'リモートアクセスでは読み取り専用です。',
-        quotaPairInOmnigent: '先に Omnigent でクォータ操作をペアリングしてください。',
+        quotaPairInOmnigent: '先に Opspace でクォータ操作をペアリングしてください。',
         pollInterval: 'ポーリング間隔',
         minuteShort: '分',
         quotaDisabledTitle: 'クォータ追跡はオフです',
@@ -9103,8 +9115,8 @@
         quotaAllHidden: 'すべてのプロバイダーが非表示です — 「表示」メニューで有効にしてください。',
         consumptionUnitDay: 'ウィンドウ消費率（1 日あたり %）',
         consumptionUnitHour: 'ウィンドウ消費率（1 時間あたり %）',
-        quotaStaleToken: 'サインイントークンの有効期限が切れました — {app} を一度開いて更新してください。Token Dashboard 自身はトークンを更新しません。',
-        quotaNetworkBlocked: '{app} のクォータ API がこのネットワークからのリクエストを拒否しました（HTTP 403）。通常は地域制限によるもので、サインインは問題ありません。プロキシ経由で接続している場合は、Token Dashboard サービスにも同じプロキシを設定してください。',
+        quotaStaleToken: 'サインイントークンの有効期限が切れました — {app} を一度開いて更新してください。Opspace Token Observability 自身はトークンを更新しません。',
+        quotaNetworkBlocked: '{app} のクォータ API がこのネットワークからのリクエストを拒否しました（HTTP 403）。通常は地域制限によるもので、サインインは問題ありません。プロキシ経由で接続している場合は、Opspace Token Observability サービスにも同じプロキシを設定してください。',
         quotaResetAfterReading: '{time} にリセット済み · この値はリセット前のものです',
         quotaProviderIssue: 'クォータを更新できません（{status}）。最終確認: {time}。',
         quotaUpdatedAgo: '更新: {time}',
@@ -9620,7 +9632,7 @@
         closeSessionInspector: 'セッションインスペクターを閉じる',
         closeSettings: '設定を閉じる',
         viewWhatsNew: '新機能とリリースノートを表示',
-        configureSettings: 'Token Dashboard の設定とサーバーを構成',
+        configureSettings: 'Opspace Token Observability の設定とサーバーを構成',
         toggleLightDark: 'ライト/ダークモードを切り替える',
         liveTokenUpdate: 'ライブトークン更新',
         turnTrendDesc: 'ターン推移は、各シーケンシャルターンで消費された入力、キャッシュ読み取り、出力、推論トークンの内訳を示します。',
@@ -9655,7 +9667,7 @@
         updatePanelTitle: '앱 업데이트',
         updateEnrollPrompt: '이 컴퓨터의 터미널에서 `token-dashboard update-enroll`이 표시한 페어링 코드를 입력하세요:',
         updateEnrollBtn: '인증',
-        updateBusy: '업데이트 중… Token Dashboard가 잠시 연결을 끊습니다. 이 페이지를 열어 둘 수 있습니다.',
+        updateBusy: '업데이트 중… Opspace Token Observability가 잠시 연결을 끊습니다. 이 페이지를 열어 둘 수 있습니다.',
         updateReconnect: '서비스 재시작 중…',
         updateDone: '{version}(으)로 업데이트되었습니다. 새로고침하면 완료됩니다.',
         updateRefreshPage: '지금 새로고침',
@@ -9764,11 +9776,11 @@
         serverInlineCancel: '취소',
         serverRenameEmpty: '호스트 이름이 필요합니다.',
         serverRouteBlockedMixed: '이 페이지는 HTTPS이므로 브라우저가 plain-HTTP 주소를 거부합니다.',
-        serverRouteBlockedOrigin: '이 페이지의 주소는 Token Dashboard이 허용하는 교차 출처 읽기 측이 아니라 브라우저가 거부합니다. http://127.0.0.1:<port>에서 열면 모두 읽을 수 있습니다.',
-        serverRouteWrongDaemon: '이 Token Dashboard이 아님',
-        serverRouteWrongDaemonTip: '다른 Token Dashboard이 응답합니다. 해당 기기를 다시 설치했다면 삭제 후 다시 추가하세요.',
-        serverHostAllRoutesWrongDaemon: '이 호스트의 모든 주소가 다른 Token Dashboard으로 응답합니다. 기기를 다시 만들었다면 삭제 후 다시 추가하세요.',
-        serverIdentityUnknownNote: '이 Token Dashboard은 식별자를 반환하지 않아 다른 서비스와 대조할 수 없습니다. 업데이트하면 사용할 수 있습니다.',
+        serverRouteBlockedOrigin: '이 페이지의 주소는 Opspace Token Observability가 허용하는 교차 출처 읽기 측이 아니라 브라우저가 거부합니다. http://127.0.0.1:<port>에서 열면 모두 읽을 수 있습니다.',
+        serverRouteWrongDaemon: '이 Opspace Token Observability가 아님',
+        serverRouteWrongDaemonTip: '다른 Opspace Token Observability가 응답합니다. 해당 기기를 다시 설치했다면 삭제 후 다시 추가하세요.',
+        serverHostAllRoutesWrongDaemon: '이 호스트의 모든 주소가 다른 Opspace Token Observability로 응답합니다. 기기를 다시 만들었다면 삭제 후 다시 추가하세요.',
+        serverIdentityUnknownNote: '이 Opspace Token Observability는 식별자를 반환하지 않아 다른 서비스와 대조할 수 없습니다. 업데이트하면 사용할 수 있습니다.',
         serverIdentityUnavailable: '이 호스트의 식별자를 확인할 수 없습니다. 데몬 로그를 확인하세요.',
         serverRouteReasonFastest: '가장 빠른 사용 가능한 경로',
         serverRouteReasonPinned: '직접 고정함',
@@ -9788,7 +9800,7 @@
         serverAddedUnverified: '{name}을(를) 저장했습니다. 아직 응답하지 않았습니다.',
         serverMergeNotice: '{b}을(를) {a}에 병합했습니다. 두 경로를 모두 유지합니다.',
         serverMergeNoticeDismiss: '닫기',
-        serverTestFingerprintError: '이 주소에는 접속할 수 있지만 Token Dashboard 서버가 아닙니다.',
+        serverTestFingerprintError: '이 주소에는 접속할 수 있지만 Opspace Token Observability 서버가 아닙니다.',
         serverInvalidUrl: '호스트 주소를 입력하세요. 예: host:55423 또는 https://host/token-dashboard',
         serverAdded: '{name} 추가됨.',
         serverStatusIdle: '미확인',
@@ -9802,7 +9814,7 @@
         themeLight: '라이트',
         themeDark: '다크',
         install: '설치',
-        installApp: 'Token Dashboard를 앱으로 설치',
+        installApp: 'Opspace Token Observability를 앱으로 설치',
         styleTheme: '스타일',
         styleClassic: '클래식',
         styleElevated: '일레베티드',
@@ -9825,7 +9837,7 @@
         whatsNew: '새로운 소식',
         menu: '메뉴',
         releaseNotes: '릴리스 노트',
-        releaseNotesIntro: '각 Token Dashboard 릴리스의 변경 사항을 간략히 기록합니다.',
+        releaseNotesIntro: '각 Opspace Token Observability 릴리스의 변경 사항을 간략히 기록합니다.',
         releaseNotesUnavailable: '현재 릴리스 노트를 사용할 수 없습니다.',
         closeReleaseNotes: '릴리스 노트 닫기',
         viewFullChangelog: '전체 변경 기록 보기',
@@ -9868,7 +9880,7 @@
         enableQuotaApi: '라이브 폴링 사용',
         enableQuotaCredentialScan: '로컬 자격 증명 읽기 허용',
         quotaCredentialScan: '로컬 자격 증명 읽기 허용',
-        quotaCredentialConsent: '라이브 폴링 전에 Token Dashboard가 나열된 네이티브 CLI 인증/설정 파일, OpenCode 인증/제공자 설정, CC Switch 제공자 기록만 읽을 수 있도록 허용하세요. 로그나 기타 파일은 절대 스캔되지 않습니다.',
+        quotaCredentialConsent: '라이브 폴링 전에 Opspace Token Observability가 나열된 네이티브 CLI 인증/설정 파일, OpenCode 인증/제공자 설정, CC Switch 제공자 기록만 읽을 수 있도록 허용하세요. 로그나 기타 파일은 절대 스캔되지 않습니다.',
         quotaConsentLeadCodex: '쿼터는 현재 로컬 Codex 로그에서 읽힙니다: 5시간과 주간 창만 해당되며 Codex를 사용할 때만 업데이트됩니다 (지연 가능). 라이브 폴링을 활성화하면 최신 데이터와 리셋 크레딧을 제공합니다 — {path}의 기존 로그인으로 {endpoint}를 사용하며 읽기 전용입니다.',
         quotaConsentLeadOther: '이것 없이는 쿼터 데이터가 없습니다 — {provider}에는 로컬 폴백이 없습니다. 라이브 폴링은 {path}의 기존 로그인으로 {endpoint}를 사용하며 읽기 전용입니다.',
         resetCredits: '크레딧 리셋',
@@ -9876,7 +9888,7 @@
         expires: '만료',
         quotaTracking: '쿼터 추적',
         quotaReadOnlyRemote: '리모트 접근은 읽기 전용입니다.',
-        quotaPairInOmnigent: '먼저 Omnigent에서 할당량 제어를 페어링하세요.',
+        quotaPairInOmnigent: '먼저 Opspace에서 할당량 제어를 페어링하세요.',
         pollInterval: '폴링 간격',
         minuteShort: '분',
         quotaDisabledTitle: '쿼터 추적이 꺼져 있습니다',
@@ -9897,8 +9909,8 @@
         quotaAllHidden: '모든 제공자가 숨겨짐 — "표시" 메뉴에서 하나를 활성화하세요.',
         consumptionUnitDay: '1일당 창 소비 비율(%)',
         consumptionUnitHour: '1시간당 창 소비 비율(%)',
-        quotaStaleToken: '로그인 토큰 만료 — {app}을(를) 한 번 열어 갱신하세요. Token Dashboard는 토큰을 자체적으로 갱신하지 않습니다.',
-        quotaNetworkBlocked: '{app} 할당량 API가 현재 네트워크의 요청을 거부했습니다(HTTP 403). 보통 지역 제한 때문이며 로그인에는 문제가 없습니다. 프록시를 통해 접속한다면 Token Dashboard 서비스에도 같은 프록시를 설정하세요.',
+        quotaStaleToken: '로그인 토큰 만료 — {app}을(를) 한 번 열어 갱신하세요. Opspace Token Observability는 토큰을 자체적으로 갱신하지 않습니다.',
+        quotaNetworkBlocked: '{app} 할당량 API가 현재 네트워크의 요청을 거부했습니다(HTTP 403). 보통 지역 제한 때문이며 로그인에는 문제가 없습니다. 프록시를 통해 접속한다면 Opspace Token Observability 서비스에도 같은 프록시를 설정하세요.',
         quotaResetAfterReading: '{time}에 리셋됨 · 이 값은 리셋 이전 기록입니다',
         quotaProviderIssue: '쿼터를 새로고침할 수 없음 ({status}). 마지막 확인: {time}.',
         quotaUpdatedAgo: '{time}에 업데이트됨',
@@ -10414,7 +10426,7 @@
         closeSessionInspector: '세션 인스펙터 닫기',
         closeSettings: '설정 닫기',
         viewWhatsNew: '새 기능 및 릴리스 노트 보기',
-        configureSettings: 'Token Dashboard 설정 및 서버 구성',
+        configureSettings: 'Opspace Token Observability 설정 및 서버 구성',
         toggleLightDark: '라이트/다크 모드 전환',
         liveTokenUpdate: '실시간 토큰 업데이트',
         turnTrendDesc: '턴 추이는 각 순차 턴에서 소비된 입력, 캐시 읽기, 출력 및 추론 토큰의 분석을 보여줍니다.',
@@ -10449,7 +10461,7 @@
         updatePanelTitle: 'Actualización de la app',
         updateEnrollPrompt: 'Introduce el código de emparejamiento que muestra `token-dashboard update-enroll` en esta máquina:',
         updateEnrollBtn: 'Autorizar',
-        updateBusy: 'Actualizando… Token Dashboard se desconectará brevemente. Puedes dejar esta página abierta.',
+        updateBusy: 'Actualizando… Opspace Token Observability se desconectará brevemente. Puedes dejar esta página abierta.',
         updateReconnect: 'Reiniciando el servicio…',
         updateDone: 'Actualizado a {version}. Recarga para terminar.',
         updateRefreshPage: 'Recargar ahora',
@@ -10558,11 +10570,11 @@
         serverInlineCancel: 'Cancelar',
         serverRenameEmpty: 'El host necesita un nombre.',
         serverRouteBlockedMixed: 'Esta página es HTTPS, así que el navegador rechaza una dirección http pura.',
-        serverRouteBlockedOrigin: 'La dirección de esta página no es una de las que Token Dashboard admite como lector entre orígenes, así que el navegador la rechaza. Abre el panel en http://127.0.0.1:<puerto> y podrá leer todo.',
-        serverRouteWrongDaemon: 'No es este Token Dashboard',
-        serverRouteWrongDaemonTip: 'Responde otro Token Dashboard. Si reinstalaste esa máquina, quítala y vuelve a añadirla.',
-        serverHostAllRoutesWrongDaemon: 'Todas las direcciones de este host responden como otro Token Dashboard. Si reconstruiste la máquina, quítalo y vuelve a añadirlo.',
-        serverIdentityUnknownNote: 'Este Token Dashboard no se identifica, así que no se puede contrastar con los demás. Actualizarlo lo permitiría.',
+        serverRouteBlockedOrigin: 'La dirección de esta página no es una de las que Opspace Token Observability admite como lector entre orígenes, así que el navegador la rechaza. Abre el panel en http://127.0.0.1:<puerto> y podrá leer todo.',
+        serverRouteWrongDaemon: 'No es este Opspace Token Observability',
+        serverRouteWrongDaemonTip: 'Responde otro Opspace Token Observability. Si reinstalaste esa máquina, quítala y vuelve a añadirla.',
+        serverHostAllRoutesWrongDaemon: 'Todas las direcciones de este host responden como otro Opspace Token Observability. Si reconstruiste la máquina, quítalo y vuelve a añadirlo.',
+        serverIdentityUnknownNote: 'Este Opspace Token Observability no se identifica, así que no se puede contrastar con los demás. Actualizarlo lo permitiría.',
         serverIdentityUnavailable: 'No se dispone de la identidad de este host. Revisa el registro del daemon.',
         serverRouteReasonFastest: 'La ruta utilizable más rápida',
         serverRouteReasonPinned: 'La fijaste tu',
@@ -10582,7 +10594,7 @@
         serverAddedUnverified: 'Guardado {name}. Aún no ha respondido.',
         serverMergeNotice: '{b} se combinó con {a}. Se conservan ambas rutas.',
         serverMergeNoticeDismiss: 'Descartar',
-        serverTestFingerprintError: 'Esta dirección es accesible, pero no es un servidor de Token Dashboard.',
+        serverTestFingerprintError: 'Esta dirección es accesible, pero no es un servidor de Opspace Token Observability.',
         serverInvalidUrl: 'Introduce una dirección, p. ej. host:55423 o https://host/token-dashboard',
         serverAdded: 'Se añadió {name}.',
         serverStatusIdle: 'Sin comprobar',
@@ -10596,7 +10608,7 @@
         themeLight: 'Claro',
         themeDark: 'Oscuro',
         install: 'Instalar',
-        installApp: 'Instalar Token Dashboard como aplicación',
+        installApp: 'Instalar Opspace Token Observability como aplicación',
         styleTheme: 'Estilo',
         styleClassic: 'Clásico',
         styleElevated: 'Elevado',
@@ -10619,7 +10631,7 @@
         whatsNew: 'Novedades',
         menu: 'Menú',
         releaseNotes: 'Notas de versión',
-        releaseNotesIntro: 'Un registro conciso de los cambios en cada versión de Token Dashboard.',
+        releaseNotesIntro: 'Un registro conciso de los cambios en cada versión de Opspace Token Observability.',
         releaseNotesUnavailable: 'Las notas de versión no están disponibles ahora mismo.',
         closeReleaseNotes: 'Cerrar notas de versión',
         viewFullChangelog: 'Ver changelog completo',
@@ -10662,7 +10674,7 @@
         enableQuotaApi: 'Activar consulta en vivo',
         enableQuotaCredentialScan: 'Permitir lectura de credenciales locales',
         quotaCredentialScan: 'Permitir lectura de credenciales locales',
-        quotaCredentialConsent: 'Antes de la consulta en vivo, permite que Token Dashboard lea únicamente los archivos de autenticación/configuración de los CLIs nativos listados, la autenticación/configuración de proveedor de OpenCode y los registros de proveedor de CC Switch. Nunca se exploran registros ni archivos arbitrarios.',
+        quotaCredentialConsent: 'Antes de la consulta en vivo, permite que Opspace Token Observability lea únicamente los archivos de autenticación/configuración de los CLIs nativos listados, la autenticación/configuración de proveedor de OpenCode y los registros de proveedor de CC Switch. Nunca se exploran registros ni archivos arbitrarios.',
         quotaConsentLeadCodex: 'La cuota se lee ahora de los registros locales de Codex: solo ventanas de 5 horas y semanales, y solo se actualiza al usar Codex (puede ir retrasada). Activa la consulta en vivo para obtener datos frescos y créditos de reinicio — usa {endpoint} con tu sesión iniciada de {path}, solo lectura.',
         quotaConsentLeadOther: 'Sin esto no hay datos de cuota — {provider} no tiene respaldo local. La consulta en vivo usa {endpoint} con tu sesión iniciada de {path}, solo lectura.',
         resetCredits: 'Reiniciar créditos',
@@ -10670,7 +10682,7 @@
         expires: 'expira',
         quotaTracking: 'Seguimiento de cuota',
         quotaReadOnlyRemote: 'Solo lectura mediante acceso remoto.',
-        quotaPairInOmnigent: 'Primero vincula los controles de cuota en Omnigent.',
+        quotaPairInOmnigent: 'Primero vincula los controles de cuota en Opspace.',
         pollInterval: 'Consultar cada',
         minuteShort: 'min',
         quotaDisabledTitle: 'El seguimiento de cuota está desactivado',
@@ -10691,8 +10703,8 @@
         quotaAllHidden: 'Todos los proveedores ocultos — activa uno desde el menú Mostrar.',
         consumptionUnitDay: '% de la ventana consumido por día',
         consumptionUnitHour: '% de la ventana consumido por hora',
-        quotaStaleToken: 'Token de sesión caducado — abre {app} una vez para renovarlo. Token Dashboard nunca renueva tokens por sí mismo.',
-        quotaNetworkBlocked: 'La API de cuota de {app} rechazó las solicitudes desde esta red (HTTP 403), normalmente por un bloqueo regional. Tu sesión está bien; si usas un proxy, el servicio de Token Dashboard también lo necesita.',
+        quotaStaleToken: 'Token de sesión caducado — abre {app} una vez para renovarlo. Opspace Token Observability nunca renueva tokens por sí mismo.',
+        quotaNetworkBlocked: 'La API de cuota de {app} rechazó las solicitudes desde esta red (HTTP 403), normalmente por un bloqueo regional. Tu sesión está bien; si usas un proxy, el servicio de Opspace Token Observability también lo necesita.',
         quotaResetAfterReading: 'se reinició {time} · esta lectura es anterior al reinicio',
         quotaProviderIssue: 'No se pudo actualizar la cuota ({status}). Última comprobación: {time}.',
         quotaUpdatedAgo: 'Actualizado {time}',
@@ -11208,7 +11220,7 @@
         closeSessionInspector: 'Cerrar inspector de sesiones',
         closeSettings: 'Cerrar ajustes',
         viewWhatsNew: 'Ver novedades y notas de la versión',
-        configureSettings: 'Configurar ajustes y servidores de Token Dashboard',
+        configureSettings: 'Configurar ajustes y servidores de Opspace Token Observability',
         toggleLightDark: 'Cambiar modo claro / oscuro',
         liveTokenUpdate: 'Actualización de tokens en vivo',
         turnTrendDesc: 'Tendencia de turnos muestra el desglose de tokens de entrada, lecturas de caché, salida y razonamiento consumidos en cada turno secuencial.',
@@ -11243,7 +11255,7 @@
         updatePanelTitle: 'Atualização do app',
         updateEnrollPrompt: 'Digite o código de pareamento exibido por `token-dashboard update-enroll` nesta máquina:',
         updateEnrollBtn: 'Autorizar',
-        updateBusy: 'Atualizando… O Token Dashboard ficará brevemente desconectado. Você pode deixar esta página aberta.',
+        updateBusy: 'Atualizando… O Opspace Token Observability ficará brevemente desconectado. Você pode deixar esta página aberta.',
         updateReconnect: 'Reiniciando o serviço…',
         updateDone: 'Atualizado para {version}. Recarregue para concluir.',
         updateRefreshPage: 'Recarregar agora',
@@ -11352,11 +11364,11 @@
         serverInlineCancel: 'Cancelar',
         serverRenameEmpty: 'O host precisa de um nome.',
         serverRouteBlockedMixed: 'Esta página é HTTPS, então o navegador recusa um endereço http puro.',
-        serverRouteBlockedOrigin: 'O endereço desta página não é um dos que o Token Dashboard admite como leitor entre origens, então o navegador recusa. Abra o painel em http://127.0.0.1:<porta> para ler tudo.',
-        serverRouteWrongDaemon: 'Não é este Token Dashboard',
-        serverRouteWrongDaemonTip: 'Outro Token Dashboard responde aqui. Se a máquina foi reinstalada, remova e adicione de novo.',
-        serverHostAllRoutesWrongDaemon: 'Todos os endereços deste host respondem como outro Token Dashboard. Se a máquina foi reconstruída, remova e adicione de novo.',
-        serverIdentityUnknownNote: 'Este Token Dashboard não se identifica, então não dá para compará-lo com os outros. Atualizá-lo resolveria.',
+        serverRouteBlockedOrigin: 'O endereço desta página não é um dos que o Opspace Token Observability admite como leitor entre origens, então o navegador recusa. Abra o painel em http://127.0.0.1:<porta> para ler tudo.',
+        serverRouteWrongDaemon: 'Não é este Opspace Token Observability',
+        serverRouteWrongDaemonTip: 'Outro Opspace Token Observability responde aqui. Se a máquina foi reinstalada, remova e adicione de novo.',
+        serverHostAllRoutesWrongDaemon: 'Todos os endereços deste host respondem como outro Opspace Token Observability. Se a máquina foi reconstruída, remova e adicione de novo.',
+        serverIdentityUnknownNote: 'Este Opspace Token Observability não se identifica, então não dá para compará-lo com os outros. Atualizá-lo resolveria.',
         serverIdentityUnavailable: 'A identidade deste host não está disponível. Veja o log do daemon.',
         serverRouteReasonFastest: 'Rota utilizável mais rápida',
         serverRouteReasonPinned: 'Fixada por você',
@@ -11376,7 +11388,7 @@
         serverAddedUnverified: '{name} salvo. Ainda não respondeu.',
         serverMergeNotice: '{b} foi mesclado em {a}. As duas rotas foram mantidas.',
         serverMergeNoticeDismiss: 'Dispensar',
-        serverTestFingerprintError: 'Este endereço é acessível, mas não é um servidor Token Dashboard.',
+        serverTestFingerprintError: 'Este endereço é acessível, mas não é um servidor Opspace Token Observability.',
         serverInvalidUrl: 'Insira um endereço, ex.: host:55423 ou https://host/token-dashboard',
         serverAdded: 'Adicionado {name}.',
         serverStatusIdle: 'Não verificado',
@@ -11390,7 +11402,7 @@
         themeLight: 'Claro',
         themeDark: 'Escuro',
         install: 'Instalar',
-        installApp: 'Instalar o Token Dashboard como aplicativo',
+        installApp: 'Instalar o Opspace Token Observability como aplicativo',
         styleTheme: 'Estilo',
         styleClassic: 'Clássico',
         styleElevated: 'Elevado',
@@ -11413,7 +11425,7 @@
         whatsNew: 'Novidades',
         menu: 'Menu',
         releaseNotes: 'Notas de versão',
-        releaseNotesIntro: 'Um registro conciso das mudanças em cada versão do Token Dashboard.',
+        releaseNotesIntro: 'Um registro conciso das mudanças em cada versão do Opspace Token Observability.',
         releaseNotesUnavailable: 'As notas de versão não estão disponíveis no momento.',
         closeReleaseNotes: 'Fechar notas de versão',
         viewFullChangelog: 'Ver changelog completo',
@@ -11456,7 +11468,7 @@
         enableQuotaApi: 'Ativar polling ao vivo',
         enableQuotaCredentialScan: 'Permitir leitura de credenciais locais',
         quotaCredentialScan: 'Permitir leitura de credenciais locais',
-        quotaCredentialConsent: 'Antes do polling ao vivo, permita que o Token Dashboard leia apenas os arquivos de autenticação/configuração dos CLIs nativos listados, a autenticação/configuração de provedor do OpenCode e os registros de provedor do CC Switch. Logs e arquivos arbitrários nunca são varridos.',
+        quotaCredentialConsent: 'Antes do polling ao vivo, permita que o Opspace Token Observability leia apenas os arquivos de autenticação/configuração dos CLIs nativos listados, a autenticação/configuração de provedor do OpenCode e os registros de provedor do CC Switch. Logs e arquivos arbitrários nunca são varridos.',
         quotaConsentLeadCodex: 'A cota é lida agora dos logs locais do Codex: apenas janelas de 5 horas e semanais, e só é atualizada quando você usa o Codex (pode ficar atrasada). Ative o polling ao vivo para dados frescos além de créditos de reset — usa {endpoint} com seu login existente de {path}, somente leitura.',
         quotaConsentLeadOther: 'Sem isso não há dados de cota — {provider} não tem alternativa local. O polling ao vivo usa {endpoint} com seu login existente de {path}, somente leitura.',
         resetCredits: 'Resetar créditos',
@@ -11464,7 +11476,7 @@
         expires: 'expira',
         quotaTracking: 'Acompanhamento de cota',
         quotaReadOnlyRemote: 'Somente leitura via acesso remoto.',
-        quotaPairInOmnigent: 'Primeiro, emparelhe os controles de cota no Omnigent.',
+        quotaPairInOmnigent: 'Primeiro, emparelhe os controles de cota no Opspace.',
         pollInterval: 'Consultar a cada',
         minuteShort: 'min',
         quotaDisabledTitle: 'O acompanhamento de cota está desativado',
@@ -11485,8 +11497,8 @@
         quotaAllHidden: 'Todos os provedores ocultos — ative um pelo menu Mostrar.',
         consumptionUnitDay: '% da janela consumido por dia',
         consumptionUnitHour: '% da janela consumido por hora',
-        quotaStaleToken: 'Token de login expirado — abra {app} uma vez para renová-lo. O Token Dashboard nunca renova tokens por conta própria.',
-        quotaNetworkBlocked: 'A API de cota do {app} recusou as solicitações desta rede (HTTP 403), geralmente por bloqueio regional. Seu login está ok; se você usa um proxy, o serviço do Token Dashboard também precisa dele.',
+        quotaStaleToken: 'Token de login expirado — abra {app} uma vez para renová-lo. O Opspace Token Observability nunca renova tokens por conta própria.',
+        quotaNetworkBlocked: 'A API de cota do {app} recusou as solicitações desta rede (HTTP 403), geralmente por bloqueio regional. Seu login está ok; se você usa um proxy, o serviço do Opspace Token Observability também precisa dele.',
         quotaResetAfterReading: 'reiniciou {time} · esta leitura é anterior ao reinício',
         quotaProviderIssue: 'Não foi possível atualizar a cota ({status}). Última verificação: {time}.',
         quotaUpdatedAgo: 'Atualizado {time}',
@@ -12002,7 +12014,7 @@
         closeSessionInspector: 'Fechar inspetor de sessões',
         closeSettings: 'Fechar configurações',
         viewWhatsNew: 'Ver novidades e notas de versão',
-        configureSettings: 'Configurar configurações e servidores do Token Dashboard',
+        configureSettings: 'Configurar configurações e servidores do Opspace Token Observability',
         toggleLightDark: 'Alternar modo claro / escuro',
         liveTokenUpdate: 'Atualização de tokens ao vivo',
         turnTrendDesc: 'Tendência de turnos mostra o detalhamento de tokens de entrada, leituras de cache, saída e raciocínio consumidos em cada turno sequencial.',
@@ -12943,7 +12955,7 @@
             if (event.source !== window.parent || event.data?.type !== 'omnigent:quota-result' || event.data.id !== id) return;
             cleanup();
             if (event.data.ok) resolve({ saved: true });
-            else { const error = new Error('Pair quota controls in Omnigent.'); error.status = 428; reject(error); }
+            else { const error = new Error('Pair quota controls in Opspace.'); error.status = 428; reject(error); }
           };
           const timeout = setTimeout(() => { cleanup(); reject(new Error('Quota control response timed out.')); }, 15000);
           window.addEventListener('message', receive);
