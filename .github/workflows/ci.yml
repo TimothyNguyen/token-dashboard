@@ -61,7 +61,8 @@ jobs:
         # the packaging tests build from the repo root and stage inside it.
         # The thread watchdog also works on Windows and dumps every thread on
         # timeout. Verbose output names each test as its worker finishes it.
-        run: python -m pip install "pytest-cov>=5"
+        run: |
+          python -m pip install "pytest-cov>=5"
           python -m pytest --cov=src --cov-report=xml:coverage.xml -n auto --dist loadgroup -vv --durations=20 --timeout=180 --timeout-method=thread
 
       # Every winsched unit test fakes `schtasks`; this is the only place the rendered
