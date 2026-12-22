@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="README.md">English</a> &nbsp;|&nbsp; <a href="README_CN.md">中文</a> &nbsp;|&nbsp; <a href="README_JA.md">日本語</a> &nbsp;|&nbsp; <a href="README_KO.md">한국어</a> &nbsp;|&nbsp; <a href="README_ES.md">Español</a> &nbsp;|&nbsp; <a href="README_PT.md">Português</a>
+  <a href="README.md">English</a> | <a href="README_CN.md">中文</a> | <a href="README_JA.md">日本語</a> | <a href="README_KO.md">한국어</a> | <a href="README_ES.md">Español</a> | <a href="README_PT.md">Português</a>
 </p>
 
 <p align="center">
-  <a href="https://token-dashboard.github.io/"><img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/token-dashboard_logo_full.png" alt="TokenDashboard" width="420" /></a>
+  <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/token-dashboard_logo_full.png" alt="TokenDashboard" width="420" />
 </p>
 
-<p align="center">
-  <b>Local token &amp; cost dashboard for AI coding tools</b>
-</p>
+<p align="center"><b>Local token and cost dashboard for AI coding tools</b></p>
+
+TokenDashboard reads the session logs your coding agents already write on your machine and shows usage, cost and quota in the browser, the terminal, the menu bar or your statusline.
 
 <p align="center">
   <a href="https://opencode.ai/" title="OpenCode"><img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/agents/pills/opencode.png" alt="OpenCode" height="34"></a>
@@ -42,464 +42,41 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat" alt="License" />
-  <a href="https://token-dashboard.github.io/"><img src="https://img.shields.io/badge/Website-token-dashboard.github.io-1E40AF?style=flat&logo=githubpages&logoColor=white" alt="Website" /></a>
-  <a href="https://token-dashboard.github.io/demo/"><img src="https://img.shields.io/badge/Live%20Demo-token-dashboard.github.io%2Fdemo-F59E0B?style=flat&logo=githubpages&logoColor=white" alt="Live Demo" /></a>
-  <a href="https://github.com/TimothyNguyen/token-dashboard/actions/workflows/ci.yml"><img src="https://github.com/TimothyNguyen/token-dashboard/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://pypi.org/project/token-dashboard/"><img src="https://img.shields.io/pypi/v/token-dashboard?style=flat" alt="PyPI" /></a>
+  <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-overview-en-light.png" alt="Overview dashboard" width="720" />
 </p>
-
-<p align="center">
-  <b>Try it without installing → <a href="https://token-dashboard.github.io/demo/">token_dashboard.github.io/demo</a></b>
-</p>
-
-> [!NOTE]
-> **Multiple machines, one dashboard.** Add the TokenDashboard instances running on WSL, a Mac, or any other box in Settings: every view combines whatever you select, the Servers tab compares the machines side by side, and the Quota tab keeps each provider's window bars and reset countdowns grouped per machine. [Remote access →](docs/guides/REMOTE_ACCESS.md) · [quota tracking →](#quota-tracking-optional)
->
-> **Also from the same author: [Cosyncing](https://github.com/cosyncing/cosyncing).** Synchronize and control your agents — from CLI to GUI, from desktop to phone. Cosyncing keeps your coding agents in sync across your own network.
-
-## Table of Contents
-
-- [Quick start](#quick-start)
-- [One package, four views](#one-package-four-views)
-  - [WebUI](#webui)
-  - [Terminal dashboard (TUI)](#terminal-dashboard-tui)
-  - [Companion status bar app](#companion-status-bar-app)
-  - [Statusline](#statusline)
-- [Install & run](#install--run)
-- [Features](#features)
-- [Quota tracking (optional)](#quota-tracking-optional)
-- [Cost accuracy note](#cost-accuracy-note)
-- [History retention](#history-retention)
-- [Roadmap](#roadmap)
-- [Contributing / security](#contributing--security)
-- [Documentation](#documentation)
-- [License](#license)
-
-## Quick start
-
-```bash
-pipx install token-dashboard
-token-dashboard setup
-```
-
-That's it. `token-dashboard setup` detects the runtime, installs a managed one if
-needed, registers a local service, and prints the dashboard URL —
-`http://127.0.0.1:55423`. Full options, first-run notes, and updates live in
-[Install & run](#install--run); prefer to look around first? The
-[live demo](https://token-dashboard.github.io/demo/) runs on the real UI.
-
-## One package, four views
-
-One local package, one local data index — and four ways to read it. Every surface
-parses the same session logs on your own machine, so the browser dashboard, the
-terminal, the menu bar, and your agent's statusline always agree.
-
-| View | What it is | Reach for it when |
-|---|---|---|
-| **[WebUI](#webui)** | The full dashboard: Overview, Sessions, Stats, Report, Quota, Servers | You want the whole picture, charts, and drill-down |
-| **[TUI](#terminal-dashboard-tui)** | `token-dashboard tui` — seven panes in the terminal: Overview, Sessions, Stats, Report, Speed, Quota, Pricing | You live in the terminal and want the numbers without a browser |
-| **[Companion](#companion-status-bar-app)** | Native menu-bar (macOS) / notification-area (Windows) app | You want today's spend and quota visible all day, dashboard closed |
-| **[Statusline](#statusline)** | A live token/cost item inside your agent's statusline | You want the cost ticker exactly where you type |
-
-### WebUI
-
-The dashboard is a single page served by the local FastAPI app: exact input /
-cache / output token breakdowns, per-tool and per-model tables, a contribution
-heatmap, a week/month/year **Report**, per-provider **Quota** windows with reset
-countdowns, and a **Servers** tab that combines and compares several machines.
-Click any screenshot to open the [live demo](https://token-dashboard.github.io/demo/).
-
-<table>
-  <tr>
-    <td align="center">
-      <b>Overview</b><br />
-      <a href="https://token-dashboard.github.io/demo/">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-overview-en-dark.png" />
-          <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-overview-en-light.png" alt="TokenDashboard overview dashboard - click for live demo" width="470" />
-        </picture>
-      </a>
-    </td>
-    <td align="center">
-      <b>Usage Report</b><br />
-      <a href="https://token-dashboard.github.io/demo/">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-report-en-dark.png" />
-          <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-report-en-light.png" alt="TokenDashboard usage report - click for live demo" width="470" />
-        </picture>
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <b>Quota tracking</b><br />
-      <a href="https://token-dashboard.github.io/demo/">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-quota-en-dark.png" />
-          <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-quota-en-light.png" alt="TokenDashboard quota tracking - click for live demo" width="470" />
-        </picture>
-      </a>
-    </td>
-    <td align="center">
-      <b>Multiple servers, one total</b><br />
-      <a href="https://token-dashboard.github.io/demo/">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-servers-en-dark.png" />
-          <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-servers-en-light.png" alt="TokenDashboard Servers tab comparing machines - click for live demo" width="470" />
-        </picture>
-      </a>
-    </td>
-  </tr>
-</table>
-
-<p align="center"><sub>Light and dark follow your OS appearance. The app ships 17 style themes, light/dark modes, PWA install, and six UI languages (English / 中文 / 日本語 / 한국어 / Español / Português).</sub></p>
-
-### Terminal dashboard (TUI)
-
-Prefer to stay in the terminal? `token-dashboard tui` opens **seven panes** —
-**Overview**, **Sessions**, **Stats**, **Report**, **Speed**, **Quota** and
-**Pricing** — without a browser, reading the same local index (and the shared
-on-disk database when a `token-dashboard serve` is running beside it). `F1`–`F7` jump
-between them, `v` lists them.
-
-<table>
-  <tr>
-    <td align="center">
-      <b>TUI — Overview</b><br />
-      <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-tui-overview.png" alt="token-dashboard tui Overview tab" width="470" />
-    </td>
-    <td align="center">
-      <b>TUI — Quota</b><br />
-      <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-tui-quota.png" alt="token-dashboard tui Quota tab" width="470" />
-    </td>
-  </tr>
-</table>
-
-```bash
-token-dashboard tui
-```
-
-<details>
-<summary>Keyboard</summary>
-
-| Key | Action |
-|---|---|
-| `q` | Quit |
-| `r` | Reload the current pane |
-| `F1`–`F7` | Overview / Sessions / Stats / Report / Speed / Quota / Pricing (`1` / `2` / `3` still jump to Overview / Report / Quota) |
-| `v` | Pick a view from the list |
-| `t` `d` `w` `m` `y` `a` | Set the shared range: today, yesterday, this week, this month, this year, all time |
-| `p` | More ranges (the strip's **More**); on Stats, an earlier year |
-| `P` | Stats: a later year, back up to the trailing 365 days |
-| `c` | Type an exact custom date range |
-| `[` / `]` | Step the range one whole period earlier / later — never into the future |
-| `0` | Back to today |
-| `/` | Search the focused table |
-| `s` | Cycle the sort of the focused table |
-| `enter` / `esc` | Open the selected row / close it |
-| `h` | Choose sources (Sessions and Speed) |
-| `H` | Walk Speed's sources one at a time |
-| `k` | Pick the Speed series |
-| `x` | Toggle the timing set (Speed) |
-| `b` | Cycle the Speed bucket |
-| `u` | Poll quota (Quota pane only) |
-| `?` | Help overlay with all keys |
-
-</details>
-
-<details>
-<summary>One-shot report CLI</summary>
-
-For a one-shot report you can pipe or script:
-
-```bash
-token-dashboard report --period week
-```
-
-The period is a flag, not a positional argument. Accepted values: `today` (the
-default), `week`, `month`, `year`, `all`, a number of days, or `Nd/Nw/Nm/Ny`
-shorthand; `week`, `month` and `year` are the same calendar-aligned windows the
-web Report tab shows. `token-dashboard report` also accepts `--json`, `--pretty` and
-`--output <file>`, following the same conventions as `token-dashboard export`.
-
-</details>
-
-### Companion status bar app
-
-An optional native menu-bar app for macOS and notification-area app for Windows:
-a compact, read-only view of the TokenDashboard service without the dashboard open.
-
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://apps.microsoft.com/detail/9ppnmpdq8b52">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/companion/demo-mac-dark.png" />
-          <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/companion/demo-mac-light.png" alt="TokenDashboard Companion Status Bar App on macOS" width="300" />
-        </picture>
-      </a>
-    </td>
-    <td align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/companion/demo-win-dark.png" />
-        <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/companion/demo-win-light.png" alt="TokenDashboard Companion Status Bar App on Windows" width="300" />
-      </picture>
-    </td>
-  </tr>
-  <tr>
-    <td align="center"><sub><b>macOS</b> menu bar</sub></td>
-    <td align="center"><sub><b>Windows</b> notification area</sub></td>
-  </tr>
-</table>
-
-**Windows — Microsoft Store** (recommended, signed by Microsoft, requires Windows 11):
-
-<p>
-  <a href="https://apps.microsoft.com/detail/9ppnmpdq8b52?mode=direct">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg" />
-      <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get TokenDashboard Companion from the Microsoft Store" width="200" />
-    </picture>
-  </a>
-</p>
-
-**Direct download** — the [latest companion release](https://github.com/TimothyNguyen/token-dashboard/releases?q=companion-v):
-a universal DMG (`arm64` + `x86_64`, macOS 14+) and a self-contained portable ZIP
-(`x64`, Windows 11; Windows on Arm via x64 emulation).
-
-<details>
-<summary>What it shows, and how setup works</summary>
-
-- Today's cost, tokens, messages, and month-to-date usage
-- Combined totals and server-grouped quota from multiple TokenDashboard endpoints
-- Codex, Claude, Kimi, MiniMax, Antigravity, Grok, and Z.ai quota windows
-- Relative reset times and optional low-quota notifications
-- System language detection plus English, Simplified Chinese, Japanese, Korean, Spanish, and Portuguese
-- No telemetry, credential discovery, port scanning, or direct log parsing
-
-Setup: run **TokenDashboard 1.5.2 or newer** ([Install & run](#install--run)), install the
-companion, and it connects to `http://127.0.0.1:55423` by default — its settings
-let you add, test, name, or remove explicit endpoints, including private Tailscale
-Serve URLs. The companion only contacts the endpoints you configure; low-quota
-notifications and launch at login are opt-in.
-
-> [!WARNING]
-> The GitHub Releases binaries are **unsigned**. macOS Gatekeeper and Windows
-> SmartScreen will show an unknown-publisher warning. Download only from this
-> repository, verify the included `SHA256SUMS`, and continue only if you trust
-> the release. The Microsoft Store build is signed by Microsoft and is not
-> affected; macOS signing and notarization are planned for a later release.
-
-Checksum, update, and removal instructions live in the
-[companion release guide](companion/docs/RELEASE.md).
-
-</details>
-
-### Statusline
-
-The local API can power a statusline item in your coding agent showing live
-token/cost stats:
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/TimothyNguyen/token-dashboard/main/docs/assets/demo-statusline.png" alt="TokenDashboard statusline integration example" width="900" />
-</p>
-
-Ready-made templates (bash and PowerShell), install/config, and the endpoint
-reference live in **[`docs/guides/statusline/`](docs/guides/statusline/)**.
-
-## Install & run
-
-### Platform support
-
-- **Linux (including WSL2):** supported
-- **macOS:** supported
-- **Windows (native):** experimental
-
-**Prerequisites:** Python **3.10+** and one or more
-[supported clients](docs/reference/SUPPORTED_CLIENTS.md).
-
-### Install
-
-Recommended isolated install:
-
-```bash
-pipx install token-dashboard
-```
-
-If you do not use pipx:
-
-```bash
-python3 -m pip install --user token-dashboard
-```
-
-### First run
-
-Run the onboarding wizard:
-
-```bash
-token-dashboard setup
-```
-
-The wizard configures a reversible user-level background service when the platform supports
-one, then prints the dashboard URL (default: `http://127.0.0.1:55423`). If no supported
-service manager is available, it records setup state and prints foreground run guidance. It
-uses localhost-first defaults, does not require `sudo` for the local service, and keeps your
-usage history unless you later uninstall with `--purge`.
-
-For a non-interactive setup from an agent, script, or bundle, run
-`token-dashboard setup --auto --json`; to preview what setup would change, `token-dashboard setup --dry-run`.
-To expose the dashboard explicitly on all network interfaces with writes disabled, run
-`token-dashboard setup --bind 0.0.0.0`; review the [remote-access guide](docs/guides/REMOTE_ACCESS.md) first.
-
-Then check the install:
-
-```bash
-token-dashboard doctor
-```
-
-`doctor` checks the runtime, background service, configured port, data paths, and update-check
-status. Use `token-dashboard doctor --json` for automation.
-
-### Update or remove
-
-```bash
-token-dashboard update       # upgrade the managed runtime and restart the service when possible
-token-dashboard uninstall    # reverse exactly what setup created; keeps usage history by default
-```
-
-`update` only drives install methods TokenDashboard can safely manage. If your runtime was installed
-by a package manager TokenDashboard does not own, it prints the exact manual guidance instead of
-mutating that environment.
-
-<details>
-<summary>Existing installs: migration from before v1.0</summary>
-
-If you installed TokenDashboard before the onboarding flow, upgrade first:
-
-```bash
-pipx upgrade token-dashboard
-# or: python3 -m pip install --user -U token-dashboard
-```
-
-Then run `token-dashboard doctor` and `token-dashboard setup` when you want TokenDashboard to manage the background
-service. If you already have a hand-written systemd or launchd service, setup does **not**
-silently replace it: it refuses unmarked `token_dashboard.service` / plist files by default. Keep
-managing that service yourself, remove it before setup, or run `token-dashboard setup --force` after
-checking `token-dashboard setup --dry-run`. `--force` also handles pre-1.0 services that already
-occupy port `55423` but do not expose the new `/health` fingerprint: it rewrites and restarts
-the existing `token_dashboard.service`. Use `token-dashboard setup --no-service` to skip service creation.
-
-If your current setup uses a conda/system/user-pip interpreter and you want `token-dashboard update`
-to manage future upgrades, migrate the service to TokenDashboard's setup-owned venv:
-
-```bash
-# Upgrade the token-dashboard command you are about to run, for example:
-python3 -m pip install --user -U token-dashboard
-# or, for a conda base install:
-conda run -n base python -m pip install -U token-dashboard
-token-dashboard setup --runtime venv --force
-token-dashboard doctor
-```
-
-This keeps your usage history under `~/.token-dashboard`, rewrites the user service to run
-`~/.token-dashboard/runtime/python-venv/bin/python -m token-dashboard`, and lets future `token-dashboard update`
-upgrade that managed venv and restart the service. If you installed with pipx, you can
-instead keep the pipx runtime and upgrade with `token-dashboard update` or `pipx upgrade token-dashboard`.
-
-</details>
-
-### Foreground fallback
-
-If you only want a one-off foreground process:
-
-```bash
-token-dashboard serve
-```
-
-Open `http://127.0.0.1:55423`. Use `token-dashboard serve --port <port>` if the default port is busy.
-By default `token-dashboard serve` opens the dashboard in your browser once on startup; pass
-`--no-open` to disable it. A bare `token-dashboard` with no command just prints the command help
-and exits — it no longer starts `token-dashboard serve` behind your back.
-
-For full onboarding details — runtime choices, WSL/systemd behavior, macOS launchd,
-Tailscale, bundling, update checks, and safe uninstall semantics — see
-**[`docs/guides/ONBOARDING.md`](docs/guides/ONBOARDING.md)**. For remote access through
-Tailscale Serve, SSH forwarding, or an explicit network bind, see
-**[`docs/guides/REMOTE_ACCESS.md`](docs/guides/REMOTE_ACCESS.md)**.
 
 ## Features
 
-- **Exact token counts**: Input/Output/Cache token breakdowns
-- **Session explorer**: per-session drill-down
-- **Contribution calendar**: 2D heatmap + 3D isometric view with Tokens/Cost/Messages metrics
-- **Report tab**: a week / month / year-to-date report of your own agent activity, with a shareable card for each tier of detail. Every export writes a light and a dark PNG
-- **Quota tab**: subscription window bars with reset countdowns for nine providers. Codex windows work out of the box from local logs; most other sources need opt-in [live polling](#quota-tracking-optional)
-- **Terminal dashboard** *[new]*: `token-dashboard tui` — Overview, Sessions, Stats, Report, Speed, Quota and Pricing in the terminal, no browser required
-- **Companion status bar app**: spend and subscription quota from the macOS menu bar or Windows notification area — on the [Microsoft Store](https://apps.microsoft.com/detail/9ppnmpdq8b52) for Windows
-- **Statusline integration**: a live token-usage indicator inside Claude Code's statusline (or any agent that can hit a local HTTP endpoint)
-- **Multi-server views**: add WSL, macOS, and other TokenDashboard servers in Settings; combine usage across any selection while keeping quota grouped by machine. See [remote access](docs/guides/REMOTE_ACCESS.md).
-- **Themes and app polish**: 17 style themes, light/dark mode, PWA install support, UI in six languages
+- Input, cache and output tokens by tool, model and session
+- Heatmap and week, month and year reports
+- 17 style themes, light and dark modes
+- Quota windows for Codex, Claude Code, Z.ai and others (live polling is opt-in)
+- Several machines combined in one view
+- [Supported agents](docs/reference/SUPPORTED_CLIENTS.md)
 
-## Supported clients
+## Getting started
 
-TokenDashboard reads the local session logs of **27 supported agents** — the pill row
-above names them; the full matrix (usage & cost / Session Explorer coverage,
-per-client data paths, overrides, and source-specific accounting notes) is in
-**[Supported clients](docs/reference/SUPPORTED_CLIENTS.md)**.
+You need Python 3.10+. Linux (including WSL2) and macOS are supported; native Windows is experimental.
 
-## Quota tracking (optional)
+> [!NOTE]
+> `pipx install token-dashboard` installs the published package, which may not match this repository. To run this code, install from a checkout.
 
-The Quota tab shows subscription utilization windows and reset countdowns for
-**nine providers**. Codex's 5-hour/weekly windows work out of the box from local
-logs (treat them as an estimate); accurate Codex consumption and every other
-provider — Claude Code, Antigravity, MiniMax, Kimi Code, Grok, Z.ai, OpenCode
-Go, Command Code — come from **opt-in live polling**: TokenDashboard calls each
-provider's own quota endpoint with the sign-in your CLI already has. Off by
-default, per-provider consent, results kept in the local database.
+```bash
+git clone https://github.com/TimothyNguyen/token-dashboard.git
+cd token-dashboard
+pipx install .
+token-dashboard setup
+```
 
-The consent commands, master switch, poll cadence, and per-provider credential
-notes are in **[`docs/reference/QUOTA.md`](docs/reference/QUOTA.md)**.
-
-## Cost Accuracy Note
-
-Token counts depend on what each client logs locally. Costs are computed from the bundled pricing database (`src/token_dashboard/pricing_db.json`) by default, or from your saved dashboard pricing override at `<data_dir>/pricing_db.json` when present. Either way they may lag real provider pricing — use as an estimate and verify against your billing source if it matters.
-
-## History retention
+`setup` registers a local service and prints the dashboard address, by default `http://127.0.0.1:55423`. Run `token-dashboard tui` for the terminal view.
 
 > [!IMPORTANT]
-> **Keep your history.** Claude Code and Gemini CLI delete local sessions older than ~30 days by default, so TokenDashboard's earlier months can silently shrink.
+> Claude Code and Gemini CLI delete old sessions by default, and deleted logs cannot be indexed. See [history retention](docs/reference/HISTORY_RETENTION.md).
 
-TokenDashboard reads each client's **local** session logs; the local SQLite index cannot
-recover logs deleted before they were indexed. Only two supported clients delete
-old sessions by default, and both are a one-line fix:
-
-- **Claude Code**: add `{ "cleanupPeriodDays": 3650 }` to `~/.claude/settings.json` (and any alternate `CLAUDE_CONFIG_DIR`).
-- **Gemini CLI**: set `{ "general": { "sessionRetention": { "enabled": false } } }` in `~/.gemini/settings.json` (workspace settings override user settings).
-
-Every other supported client keeps history indefinitely by default. For the full
-per-client survey, fix details, and what the local SQLite index does and does not
-preserve, see **[docs/reference/HISTORY_RETENTION.md](docs/reference/HISTORY_RETENTION.md)**.
-
-## Roadmap
-
-See `docs/development/ROADMAP.md`.
-
-## Contributing / security
-
-- Contributing guide: `docs/CONTRIBUTING.md`
-- Security policy: `docs/SECURITY.md`
+Costs are estimates from a bundled price list.
 
 ## Documentation
 
-Full documentation lives in **[`docs/`](docs/README.md)** (start at the index), grouped into:
-
-- **[guides/](docs/guides/)** — task-oriented setup: onboarding, remote access, statusline, background service.
-- **[reference/](docs/reference/)** — lookup material: API reference, configuration, quota internals, supported clients, history retention.
-- **[development/](docs/development/)** — changelog, releasing, roadmap, and public `technical-notes/`.
-
-## License
-
-MIT License - see `LICENSE`.
+- [Documentation index](docs/README.md)
+- [Guides](docs/guides/)
+- [Quota tracking](docs/reference/QUOTA.md)
