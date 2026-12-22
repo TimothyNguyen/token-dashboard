@@ -3167,3 +3167,93 @@ html[data-ui-theme]:not([data-ui-theme="brutalist"]) body {
 html:not([data-ui-theme="brutalist"]):not([data-ui-theme="arcade"]):not([data-ui-theme="terminal"]) .surface.surface {
   border-color: var(--surface-border, transparent);
 }
+
+/* Paper (the default) embedded in Opspace: host colors from web/src/index.css and
+   web/src/themePalettes.generated.css, copied because the iframe is cross-origin. */
+html[data-opspace][data-ui-theme="paper"] {
+  --color-primary: #df3c85;
+  --color-secondary: #c42f70;
+  --color-cta: #d4972a;
+  --color-bg: #ffffff;
+  --color-text: #27272a;
+  --color-muted: #64646b;
+  --color-border: #e4e4e7;
+  --color-label: #64646b;
+  --color-surface-glass: rgba(255, 255, 255, 0.95);
+  --color-cost: #147739;
+  --color-messages: #753fcc;
+  --color-error: #c8324c;
+  --color-success: #147739;
+  --color-warning: #7b5300;
+}
+
+html.dark[data-opspace][data-ui-theme="paper"] {
+  --color-primary: #df3c85;
+  --color-secondary: #e65a9c;
+  --color-cta: #d4972a;
+  --color-bg: #0e0b19;
+  --color-text: #f5f5f4;
+  --color-muted: rgb(245 245 244 / 56%);
+  --color-border: oklch(0.28 0.005 240);
+  --color-label: rgb(245 245 244 / 56%);
+  --color-surface-glass: rgba(24, 31, 37, 0.95);
+  --color-cost: #2ea65c;
+  --color-messages: #bfa8ff;
+  --color-error: #e65b77;
+  --color-success: #2ea65c;
+  --color-warning: #efb14a;
+}
+
+html[data-opspace][data-ui-theme="paper"] body {
+  background: var(--color-bg);
+}
+
+html[data-opspace][data-ui-theme="paper"] .surface,
+html[data-opspace][data-ui-theme="paper"] .surface:hover {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+html[data-opspace][data-ui-theme="paper"] .ui-input,
+html[data-opspace][data-ui-theme="paper"] .ui-input:hover {
+  background-color: var(--color-field);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-opspace][data-ui-theme="paper"] .ui-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+html[data-opspace][data-ui-theme="paper"] .ui-input option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+html[data-opspace][data-ui-theme="paper"] .btn-primary,
+html[data-opspace][data-ui-theme="paper"] .btn-primary:hover {
+  background: var(--color-primary);
+  color: #160e24;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-opspace][data-ui-theme="paper"] .btn-ghost,
+html[data-opspace][data-ui-theme="paper"] .tab-btn {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+html[data-opspace][data-ui-theme="paper"] .btn-ghost:hover,
+html[data-opspace][data-ui-theme="paper"] .tab-btn:hover {
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+  border-color: var(--color-border);
+}
+
+html[data-opspace][data-ui-theme="paper"] .tab-btn[aria-selected="true"] {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  color: color-mix(in srgb, var(--color-primary) 75%, var(--color-text));
+}
